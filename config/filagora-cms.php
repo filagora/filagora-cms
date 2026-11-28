@@ -95,6 +95,41 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Media
+    |--------------------------------------------------------------------------
+    |
+    | `accepted`: the files the media library takes, as each name ending and the content types it
+    | may have; anything else is refused. The files are served from your own address, so do not
+    | add a type a browser runs (HTML, SVG, XML) or your web server executes (PHP). Your `media`
+    | list replaces this one. Files already stored are not affected.
+    |
+    */
+    'media' => [
+        'accepted' => [
+            'jpg' => ['image/jpeg'],
+            'jpeg' => ['image/jpeg'],
+            'png' => ['image/png'],
+            'gif' => ['image/gif'],
+            'webp' => ['image/webp'],
+            'avif' => ['image/avif'],
+            'ico' => ['image/vnd.microsoft.icon', 'image/x-icon'],
+            'pdf' => ['application/pdf'],
+            'mp3' => ['audio/mpeg'],
+            'mp4' => ['video/mp4'],
+            'webm' => ['video/webm'],
+            'txt' => ['text/plain'],
+            'csv' => ['text/csv', 'text/plain', 'application/csv'],
+            'zip' => ['application/zip', 'application/x-zip-compressed'],
+            'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+            'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
+            'pptx' => ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/zip'],
+            'odt' => ['application/vnd.oasis.opendocument.text', 'application/zip'],
+            'ods' => ['application/vnd.oasis.opendocument.spreadsheet', 'application/zip'],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Search
     |--------------------------------------------------------------------------
     |

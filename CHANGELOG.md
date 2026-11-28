@@ -5,6 +5,12 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The media library takes only the file types in the new `media.accepted` config (common images, PDF, audio, video, text, archive and office files). Both the name ending and the content must match. SVG and HTML are not in the default list; files already stored are not affected.
+- Uploads are no longer stored under the name they came with. The name keeps its letters, digits, dashes and underscores, its ending is lower-cased, and a number is added when the folder already holds that name, so an upload never replaces a file. To replace one, delete its asset first.
+- The upload fields refuse a file address that does not belong to the record.
+
 ## [0.4.1] - 2026-11-22
 
 ### Fixed

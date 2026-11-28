@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Filagora\Cms\Filament\Resources\CmsMediaAssets\Schemas;
 
 use Filagora\Cms\Media\MediaAssets;
+use Filagora\Cms\Media\MediaUploads;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -44,13 +45,12 @@ class CmsMediaAssetForm
                     ->dehydrated(false)
                     ->visible(fn (string $operation, Get $get): bool => $operation === 'create' && ($get('folder_mode') ?? 'existing') === 'new')
                     ->live(onBlur: true),
-                FileUpload::make('path')
+                MediaUploads::configure(FileUpload::make('path'))
                     ->label(__('filagora-cms::ui.cms_media_asset_form.file'))
                     ->disk('public')
                     ->directory(fn (Get $get): string => self::uploadDirectory(self::selectedSubdirectory($get)))
                     ->visibility('public')
                     ->storeFileNamesIn('filename')
-                    ->preserveFilenames()
                     ->required()
                     ->disabled(fn (string $operation): bool => $operation === 'edit')
                     ->columnSpanFull(),

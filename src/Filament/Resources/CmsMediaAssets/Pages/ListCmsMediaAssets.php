@@ -7,6 +7,7 @@ namespace Filagora\Cms\Filament\Resources\CmsMediaAssets\Pages;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\CmsMediaAssetResource;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\Schemas\CmsMediaAssetForm;
 use Filagora\Cms\Media\MediaAssets;
+use Filagora\Cms\Media\MediaUploads;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Forms\Components\FileUpload;
@@ -50,7 +51,7 @@ class ListCmsMediaAssets extends ListRecords
                         ->validationMessages(['regex' => 'Folder names may only contain letters, numbers, dashes, underscores, and forward slashes.'])
                         ->visible(fn (Get $get): bool => ($get('folder_mode') ?? 'existing') === 'new')
                         ->live(onBlur: true),
-                    FileUpload::make('paths')
+                    MediaUploads::configure(FileUpload::make('paths'))
                         ->label(__('filagora-cms::ui.list_cms_media_assets.files'))
                         ->disk('public')
                         ->directory(fn (Get $get): string => CmsMediaAssetForm::uploadDirectory(CmsMediaAssetForm::selectedSubdirectory($get)))

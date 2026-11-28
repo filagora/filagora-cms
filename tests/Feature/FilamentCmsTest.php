@@ -508,6 +508,118 @@ it('bulk uploads several files, one record each', function () {
         ->and(CmsMediaAsset::first()->path)->toStartWith('cms-media/heroes/home/');
 });
 
+dataset('refused uploads', [
+    'a server script' => ['tool.php', 'text/x-php'],
+    'another script ending' => ['tool.phtml', 'text/x-php'],
+    'a web page' => ['page.html', 'text/html'],
+    'a vector drawing' => ['logo.svg', 'image/svg+xml'],
+    'a name with no ending' => ['README', 'text/plain'],
+    'an image under a script ending' => ['photo.php', 'image/png'],
+    'a web page under an image ending' => ['photo.png', 'text/html'],
+]);
+
+it('refuses a file that is not an accepted type', function (string $name, string $type) {
+    cmsEditor();
+    Storage::fake('public');
+
+    Livewire::test(CreateCmsMediaAsset::class)
+        ->fillForm(['path' => UploadedFile::fake()->create($name, 1, $type)])
+        ->call('create')
+        ->assertHasFormErrors(['path']);
+
+    expect(CmsMediaAsset::count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+})->with('refused uploads');
+
+it('refuses the whole bulk upload when one file is not an accepted type', function (string $name, string $type) {
+    cmsEditor();
+    Storage::fake('public');
+
+    Livewire::test(ListCmsMediaAssets::class)
+        ->callAction('bulkUpload', ['paths' => [UploadedFile::fake()->image('a.png'), UploadedFile::fake()->create($name, 1, $type)]])
+        ->assertHasActionErrors(['paths']);
+
+    expect(CmsMediaAsset::count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([]);
+})->with('refused uploads');
+
+it('stores a file under a tidied form of its name, keeping the name it came with on the record', function (string $given, string $stored) {
+    cmsEditor();
+    Storage::fake('public');
+
+    Livewire::test(CreateCmsMediaAsset::class)
+        ->fillForm(['path' => UploadedFile::fake()->image($given)])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(CmsMediaAsset::sole()->path)->toBe('cms-media/'.$stored)
+        ->and(CmsMediaAsset::sole()->filename)->toBe($given);
+})->with([
+    'kept as it is' => ['Powered_by-Badge.png', 'Powered_by-Badge.png'],
+    'spaces, brackets and a capital ending' => ['My Photo (1).PNG', 'My-Photo-1.png'],
+    'a second ending' => ['tool.php.png', 'tool-php.png'],
+    'a leading dot' => ['.hidden.png', 'hidden.png'],
+    'nothing usable' => ['???.png', 'file.png'],
+]);
+
+it('never replaces a stored file with another of the same name', function () {
+    cmsEditor();
+    Storage::fake('public');
+    Storage::disk('public')->put('cms-media/hero.png', 'already here');
+
+    Livewire::test(CreateCmsMediaAsset::class)
+        ->fillForm(['path' => UploadedFile::fake()->image('hero.png')])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    Livewire::test(ListCmsMediaAssets::class)
+        ->callAction('bulkUpload', ['paths' => [UploadedFile::fake()->image('hero.png'), UploadedFile::fake()->image('hero.png')]])
+        ->assertHasNoActionErrors();
+
+    expect(Storage::disk('public')->get('cms-media/hero.png'))->toBe('already here')
+        ->and(CmsMediaAsset::query()->orderBy('id')->pluck('path')->all())->toBe(['cms-media/hero-2.png', 'cms-media/hero-3.png', 'cms-media/hero-4.png']);
+});
+
+it('does not take the address of a file in place of an upload', function () {
+    cmsEditor();
+    Storage::fake('public');
+    Storage::disk('public')->put('elsewhere/secret.png', 'x');
+
+    Livewire::test(CreateCmsMediaAsset::class)
+        ->set('data.path', ['given' => 'elsewhere/secret.png'])
+        ->call('create')
+        ->assertHasFormErrors(['path']);
+
+    expect(CmsMediaAsset::count())->toBe(0);
+});
+
+it('takes the types the host lists', function () {
+    config(['filagora-cms.media.accepted' => ['svg' => ['image/svg+xml']]]);
+    cmsEditor();
+    Storage::fake('public');
+
+    Livewire::test(CreateCmsMediaAsset::class)
+        ->fillForm(['path' => UploadedFile::fake()->create('logo.svg', 1, 'image/svg+xml')])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(CmsMediaAsset::sole()->path)->toBe('cms-media/logo.svg');
+});
+
+it('still edits a stored asset whose type is no longer accepted', function () {
+    cmsEditor();
+    Storage::fake('public');
+    Storage::disk('public')->put('cms-media/old.svg', '<svg/>');
+    $asset = CmsMediaAsset::create(['path' => 'cms-media/old.svg', 'filename' => 'old.svg', 'mime_type' => 'image/svg+xml']);
+
+    Livewire::test(EditCmsMediaAsset::class, ['record' => $asset->getKey()])
+        ->fillForm(['alt_text' => 'Old logo'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($asset->refresh()->alt_text)->toBe('Old logo')->and($asset->path)->toBe('cms-media/old.svg');
+});
+
 it('lists media with how many blocks use each, and filters images from other files', function () {
     cmsEditor();
     $image = CmsMediaAsset::create(['path' => 'cms-media/a.png', 'filename' => 'a.png', 'mime_type' => 'image/png']);
