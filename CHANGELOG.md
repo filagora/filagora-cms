@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-28
+
 ### Changed
 
 - The media library takes only the file types in the new `media.accepted` config (common images, PDF, audio, video, text, archive and office files). Both the name ending and the content must match. SVG and HTML are not in the default list; files already stored are not affected.
