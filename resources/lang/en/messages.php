@@ -35,6 +35,7 @@ return [
         'navigation_label' => 'Media',
         'model_label' => 'media asset',
         'plural_model_label' => 'media assets',
+        'refused_type' => ':file is not a type the media library takes. Accepted: :types.',
     ],
 
     'shares' => [
