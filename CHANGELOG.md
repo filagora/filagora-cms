@@ -5,6 +5,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The page form says how the title, excerpt and tags are used.
+- The excerpt and SEO description of a page are limited to 500 characters. A page that already holds a longer one must have it shortened before its form saves.
+
 ## [0.4.2] - 2026-11-28
 
 ### Changed

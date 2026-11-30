@@ -160,6 +160,40 @@ it('checks a new page: title and slug required, slug unique, route characters', 
         ->assertHasFormErrors(['slug', 'custom_route']);
 });
 
+it('limits the excerpt and SEO description of a new page to 500 characters', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'News', 'slug' => 'news', 'excerpt' => str_repeat('a', 501), 'seo_description' => str_repeat('a', 501)])
+        ->call('create')
+        ->assertHasFormErrors(['excerpt' => 'max', 'seo_description' => 'max'])
+        ->assertSee('The SEO description field must not be greater than 500 characters.');
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'News', 'slug' => 'news', 'excerpt' => str_repeat('é', 500), 'seo_description' => str_repeat('é', 500)])
+        ->call('create')
+        ->assertHasNoFormErrors();
+});
+
+it('applies the same limits when a page is edited', function () {
+    cmsEditor();
+    $page = livePageWithBlocks();
+
+    Livewire::test(EditCmsPage::class, ['record' => $page->getKey()])
+        ->fillForm(['excerpt' => str_repeat('a', 501), 'seo_description' => str_repeat('a', 501)])
+        ->call('save')
+        ->assertHasFormErrors(['excerpt' => 'max', 'seo_description' => 'max']);
+});
+
+it('says how the title, excerpt and tags of a page are used', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertSee('Most page layouts show this as the main heading.')
+        ->assertSee('A short plain-text summary of up to 500 characters.')
+        ->assertSee('They are not search engine or social media tags.');
+});
+
 it('opens a page on its working draft and saves edits to the draft, not the live page', function () {
     cmsEditor();
     $page = livePageWithBlocks();

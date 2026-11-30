@@ -22,6 +22,9 @@ use Illuminate\Support\Str;
 
 class CmsPageForm
 {
+    /** The excerpt and the SEO description are short summaries, though their columns hold far more. */
+    private const SUMMARY_MAX_LENGTH = 500;
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -55,6 +58,7 @@ class CmsPageForm
                     ->label(__('filagora-cms::ui.cms_page_form.page_title'))
                     ->required()
                     ->maxLength(255)
+                    ->helperText(__('filagora-cms::ui.cms_page_form.shown_as_the_main_heading'))
                     ->live(onBlur: true)
                     ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
                         if (($get('slug') ?? '') === Str::slug((string) $old)) {
@@ -79,15 +83,17 @@ class CmsPageForm
                 Textarea::make('excerpt')
                     ->label(__('filagora-cms::ui.cms_page_form.excerpt'))
                     ->rows(4)
+                    ->maxLength(self::SUMMARY_MAX_LENGTH)
                     ->columnSpanFull()
-                    ->helperText(__('filagora-cms::ui.cms_page_form.optional_short_summary_used_for_listings')),
+                    ->helperText(__('filagora-cms::ui.cms_page_form.plain_text_summary', ['max' => self::SUMMARY_MAX_LENGTH])),
                 Select::make('tag_ids')
                     ->label(__('filagora-cms::ui.cms_page_form.tags'))
                     ->options(fn (): array => Models::class('tag')::query()->orderBy('name')->pluck('name', 'id')->all())
                     ->multiple()
                     ->preload()
                     ->searchable()
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->helperText(__('filagora-cms::ui.cms_page_form.groups_related_pages')),
             ])
             ->columns(2);
     }
@@ -115,7 +121,12 @@ class CmsPageForm
             ->columnSpan(1)
             ->schema([
                 TextInput::make('seo_title')->label(__('filagora-cms::ui.cms_page_form.seo_title'))->maxLength(255),
-                Textarea::make('seo_description')->label(__('filagora-cms::ui.cms_page_form.seo_description'))->rows(3)->columnSpanFull(),
+                Textarea::make('seo_description')
+                    ->label(__('filagora-cms::ui.cms_page_form.seo_description'))
+                    ->validationAttribute(__('filagora-cms::ui.cms_page_form.seo_description'))
+                    ->rows(3)
+                    ->maxLength(self::SUMMARY_MAX_LENGTH)
+                    ->columnSpanFull(),
             ])
             ->columns(1);
     }
