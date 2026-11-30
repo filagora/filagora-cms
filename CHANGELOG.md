@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-11-30
+
 ### Changed
 
 - The page form says how the title, excerpt and tags are used.
