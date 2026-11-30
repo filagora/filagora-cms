@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Filagora\Cms\Filament\Blocks;
 
+use Filagora\Cms\BlockTypes\BlockType;
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
 use Filagora\Cms\BlockTypes\Fields\Field;
 use Filagora\Cms\BlockTypes\Fields\Items;
@@ -28,7 +29,7 @@ use Filament\Schemas\Components\Utilities\Set;
 /**
  * The form of a block (type, name, order, and the content fields of its type) and the two
  * conversions around it: a stored block into form state (`fill`), form state into what to store
- * (`prepare`). Each registered type with fields gets its own form, built from those fields;
+ * (`prepare`). A block of a registered type with fields gets a form built from those fields;
  * any other type (unknown, or registered without fields) gets a JSON box.
  *
  * Form state keeps a typed block's content under `data`, so the saved JSON is that state, cleaned.
@@ -69,24 +70,26 @@ final class BlockForm
                 ->helperText(__('filagora-cms::ui.block_form.lower_values_appear_first')),
         ];
 
-        foreach ($registry->all() as $key => $type) {
-            if (! $type->hasForm()) {
-                continue;
-            }
+        // Only the chosen type's fields are built. Types share field keys with different shapes, and
+        // a hidden field still reads, and reshapes, the state under its key.
+        $current = fn (Get $get): ?BlockType => $registry->get((string) $get('type'));
 
-            $components[] = Group::make([
-                Group::make(self::fields($type->fields))->statePath('data')->columnSpanFull(),
-            ])
-                ->visible(fn (Get $get): bool => $registry->is($get('type'), $key))
-                ->columnSpanFull();
-        }
+        $components[] = Group::make([
+            Group::make()
+                ->schema(fn (Get $get): array => self::fields($current($get)->fields ?? []))
+                ->statePath('data')
+                ->key('block-data')
+                ->columnSpanFull(),
+        ])
+            ->visible(fn (Get $get): bool => $current($get)?->hasForm() ?? false)
+            ->columnSpanFull();
 
         $components[] = Textarea::make('data_json')
             ->label(__('filagora-cms::ui.block_form.content_json'))
             ->rows(14)
             ->rules(['nullable', 'json'])
             ->helperText(__('filagora-cms::ui.block_form.the_blocks_content_as_json_leave'))
-            ->visible(fn (Get $get): bool => ! ($registry->get((string) $get('type'))?->hasForm() ?? false))
+            ->visible(fn (Get $get): bool => ! ($current($get)?->hasForm() ?? false))
             ->columnSpanFull();
 
         return $components;

@@ -5,6 +5,14 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a saved block no longer loses the entries of gallery, stat strip, link grid, logo grid, accordion list, icon card grid and checklist callout blocks, or of a registered type whose field key another type uses for a different kind of field. A save after reopening stored the entries blank.
+- Split info panel and comparison panel blocks with paragraphs can be saved again.
+- The block form builds the fields of the chosen type only, so a field of one type no longer affects another's content.
+
+The stored format is unchanged. A block already saved this way keeps its entries nested under `text` and is not repaired; restore it from its version history or correct it by hand.
+
 ## [0.4.3] - 2026-11-30
 
 ### Changed
