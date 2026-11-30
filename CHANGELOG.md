@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-11-30
+
 ### Fixed
 
 - Opening a saved block no longer loses the entries of gallery, stat strip, link grid, logo grid, accordion list, icon card grid and checklist callout blocks, or of a registered type whose field key another type uses for a different kind of field. A save after reopening stored the entries blank.
