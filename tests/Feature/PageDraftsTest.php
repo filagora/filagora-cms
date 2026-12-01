@@ -10,6 +10,7 @@ use Filagora\Cms\Models\CmsPageDraft;
 use Filagora\Cms\Models\CmsPageDraftVariant;
 use Filagora\Cms\Models\CmsPageVersion;
 use Filagora\Cms\Models\CmsTag;
+use Filagora\Cms\Services\PageDraftDiff;
 use Filagora\Cms\Services\PageDrafts;
 use Filagora\Cms\Services\PageVersioning;
 use Filagora\Cms\Tests\Support\TestUser;
@@ -53,7 +54,7 @@ it('seeds the working draft from live content: fields, tags, and a staged copy o
         ->and($draft->is_dirty)->toBeFalse()
         ->and($draft->updated_by_id)->toBe($actor->id)
         ->and($draft->base_version_id)->toBeNull()
-        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null])
+        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null, 'background_style' => null, 'border_style' => null])
         ->and($draft->payload['tag_ids'])->toHaveCount(1);
 
     $staged = $page->draftBlocks()->get();
@@ -316,7 +317,7 @@ it('records a snapshot of the page, its tags by name and its blocks in order', f
     $snapshot = drafts()->publish($page)->snapshot;
 
     expect(array_keys($snapshot))->toBe(['page', 'tags', 'blocks'])
-        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description'])
+        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description', 'background_style', 'border_style'])
         ->and($snapshot['page']['title'])->toBe('Snap')
         ->and($snapshot['page']['status'])->toBe('published')
         ->and($snapshot['tags'][0]['slug'])->toBe('news')
@@ -524,4 +525,104 @@ it('previews any variant by name, working or parked, and null for a stranger', f
         ->and($working->title)->toBe('Draft B')
         ->and($working->blocks)->toHaveCount(2)
         ->and(drafts()->previewPageVariant($page, 'Nope'))->toBeNull();
+});
+
+// ------------------------------------------------------------------ appearance
+
+it('stages the background and border in the draft only, and a blank choice means default', function () {
+    $page = sitePage();
+
+    drafts()->saveDraftFields($page, ['background_style' => 'white', 'border_style' => 'none']);
+
+    expect($page->refresh()->background_style)->toBeNull()
+        ->and($page->border_style)->toBeNull()
+        ->and($page->draft->payload['page']['background_style'])->toBe('white')
+        ->and(drafts()->formState($page)['border_style'])->toBe('none');
+
+    $page->update(['background_style' => '  ', 'border_style' => '']);
+
+    expect($page->refresh()->background_style)->toBeNull()
+        ->and($page->border_style)->toBeNull();
+});
+
+it('publishes the appearance, records it in the version and tells the editor in the change summary', function () {
+    $page = sitePage();
+    drafts()->saveDraftFields($page, ['background_style' => 'none', 'border_style' => 'none']);
+
+    $fields = collect(app(PageDraftDiff::class)->forPage($page->refresh())['fields'])->keyBy('label');
+
+    expect($fields['Background'])->toMatchArray(['before' => 'Default', 'after' => 'None'])
+        ->and($fields['Border'])->toMatchArray(['before' => 'Default', 'after' => 'None']);
+
+    $version = drafts()->publish($page);
+
+    expect($page->refresh()->background_style)->toBe('none')
+        ->and($page->border_style)->toBe('none')
+        ->and($version->snapshot['page']['background_style'])->toBe('none')
+        ->and($version->snapshot['page']['border_style'])->toBe('none');
+
+    drafts()->saveDraftFields($page, ['background_style' => 'white']);
+    $change = collect(app(PageDraftDiff::class)->forPage($page->refresh())['fields'])->firstWhere('label', 'Background');
+
+    expect($change)->toMatchArray(['before' => 'None', 'after' => 'Plain white']);
+});
+
+it('publishes the appearance when a scheduled draft falls due', function () {
+    $page = sitePage();
+    drafts()->saveDraftFields($page, ['background_style' => 'white']);
+    drafts()->schedule($page, now()->subMinute(), TestUser::make());
+
+    drafts()->publishDue();
+
+    expect($page->refresh()->background_style)->toBe('white');
+});
+
+it('previews the staged appearance, working or parked, without saving it', function () {
+    $page = sitePage();
+    drafts()->saveDraftFields($page, ['background_style' => 'white']);
+    drafts()->createVariant($page, 'B', fromLive: true);
+    drafts()->saveDraftFields($page, ['border_style' => 'none']);
+
+    expect(drafts()->previewPage($page)->border_style)->toBe('none')
+        ->and(drafts()->previewPage($page)->background_style)->toBeNull()
+        ->and(drafts()->previewPageVariant($page, 'Main')->background_style)->toBe('white')
+        ->and($page->refresh()->border_style)->toBeNull();
+
+    drafts()->switchVariant($page, 'Main');
+
+    expect(drafts()->formState($page)['background_style'])->toBe('white');
+});
+
+it('leaves the appearance alone when a draft saved before it existed is published, previewed or opened', function () {
+    $page = sitePage(['background_style' => 'white', 'border_style' => 'none']);
+    $draft = drafts()->ensureDraft($page);
+    $payload = $draft->payload;
+    unset($payload['page']['background_style'], $payload['page']['border_style']);
+    $payload['page']['title'] = 'Old draft';
+    $draft->update(['payload' => $payload, 'is_dirty' => true]);
+
+    expect(drafts()->previewPage($page)->background_style)->toBe('white')
+        ->and(app(PageDraftDiff::class)->forPage($page->refresh())['fields'])->toHaveCount(1);
+
+    drafts()->publish($page);
+
+    expect($page->refresh()->title)->toBe('Old draft')
+        ->and($page->background_style)->toBe('white')
+        ->and($page->border_style)->toBe('none');
+});
+
+it('restores the appearance of a version that recorded one, and keeps the current one for an older version', function () {
+    $page = sitePage();
+    drafts()->saveDraftFields($page, ['background_style' => 'white']);
+    $withAppearance = drafts()->publish($page);
+
+    $oldSnapshot = $withAppearance->snapshot;
+    unset($oldSnapshot['page']['background_style'], $oldSnapshot['page']['border_style']);
+    $older = $page->versions()->create(['version_number' => 99, 'snapshot' => $oldSnapshot, 'created_at' => now()]);
+
+    drafts()->saveDraftFields($page, ['background_style' => 'none', 'border_style' => 'none']);
+    drafts()->publish($page);
+
+    expect(drafts()->restoreVersionToDraft($page, $withAppearance)->payload['page'])->toMatchArray(['background_style' => 'white', 'border_style' => null]);
+    expect(drafts()->restoreVersionToDraft($page, $older)->payload['page'])->toMatchArray(['background_style' => 'none', 'border_style' => 'none']);
 });

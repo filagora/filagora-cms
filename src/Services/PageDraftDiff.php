@@ -7,6 +7,7 @@ namespace Filagora\Cms\Services;
 use Filagora\Cms\Models\CmsBlock;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Support\Models;
+use Filagora\Cms\Support\PageAppearance;
 use Illuminate\Support\Str;
 
 /**
@@ -21,6 +22,8 @@ class PageDraftDiff
         'excerpt' => 'Excerpt',
         'seo_title' => 'SEO title',
         'seo_description' => 'SEO description',
+        'background_style' => 'Background',
+        'border_style' => 'Border',
     ];
 
     /**
@@ -80,7 +83,9 @@ class PageDraftDiff
             $after = trim((string) ($staged[$field] ?? ''));
 
             if ($before !== $after) {
-                $changes[] = ['label' => $label, 'before' => $this->excerpt($before), 'after' => $this->excerpt($after)];
+                $changes[] = in_array($field, PageAppearance::FIELDS, true)
+                    ? ['label' => $label, 'before' => PageAppearance::label($field, $before), 'after' => PageAppearance::label($field, $after)]
+                    : ['label' => $label, 'before' => $this->excerpt($before), 'after' => $this->excerpt($after)];
             }
         }
 

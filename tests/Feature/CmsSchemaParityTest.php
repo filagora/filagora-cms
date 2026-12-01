@@ -18,6 +18,7 @@ const CMS_TABLES = [
 ];
 const CMS_MIGRATION = '2026_10_12_100000_create_filagora_cms_tables';
 const CMS_TITLE_MIGRATION = '2026_11_20_000000_add_title_to_cms_navigations_table';
+const CMS_APPEARANCE_MIGRATION = '2026_12_02_000000_add_appearance_to_cms_pages_table';
 
 function cmsMigration(string $name = CMS_MIGRATION): object
 {
@@ -25,11 +26,12 @@ function cmsMigration(string $name = CMS_MIGRATION): object
 }
 
 /**
- * Applies or reverses the whole set, the title migration after the create one.
+ * Applies or reverses the whole set, the later migrations after the create one.
  */
 function cmsMigrations(string $direction): void
 {
     if ($direction === 'down') {
+        cmsMigration(CMS_APPEARANCE_MIGRATION)->down();
         cmsMigration(CMS_TITLE_MIGRATION)->down();
         cmsMigration()->down();
 
@@ -38,6 +40,7 @@ function cmsMigrations(string $direction): void
 
     cmsMigration()->up();
     cmsMigration(CMS_TITLE_MIGRATION)->up();
+    cmsMigration(CMS_APPEARANCE_MIGRATION)->up();
 }
 
 function cmsSnapshot()
@@ -56,7 +59,7 @@ afterEach(function () {
 it('ships a snapshot of the fourteen tables that matches the migration, column order included', function () {
     expect(cmsSnapshot())->not->toBeNull()
         ->and(array_keys(cmsSnapshot()->tables))->toBe(CMS_TABLES)
-        ->and(cmsSnapshot()->migrationNames())->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION]);
+        ->and(cmsSnapshot()->migrationNames())->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION]);
 
     foreach (cmsSnapshot()->tables as $base => $expected) {
         expect(TableShape::inspect($base)->differencesFrom($expected, compareColumnOrder: true))->toBe([], $base);
@@ -96,7 +99,7 @@ function existingCmsTables(bool $withExtra): void
 {
     config(['filagora.table_prefix' => '']);
     cmsMigrations('up');
-    DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION])->delete();
+    DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION])->delete();
 
     if ($withExtra) {
         Schema::table('cms_pages', fn (Blueprint $table) => $table->unsignedBigInteger('legacy_content_id')->nullable()->unique('cms_pages_legacy_content_id_unique'));
@@ -113,11 +116,11 @@ it('adopts the tables of an existing site and records the migration', function (
     $plan = app(Adopter::class)->planFor(cmsSnapshot());
 
     expect($plan->status)->toBe(AdoptionStatus::Adoptable, implode('; ', $plan->differences))
-        ->and($plan->pendingMigrations)->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION]);
+        ->and($plan->pendingMigrations)->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION]);
 
     $this->artisan('filagora:adopt', ['--package' => 'cms'])->assertExitCode(0);
 
-    expect(DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION])->count())->toBe(2);
+    expect(DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION])->count())->toBe(3);
 });
 
 it('names an undeclared extra column, and accepts it once a profile declares it exactly', function () {

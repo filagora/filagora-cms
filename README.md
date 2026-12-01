@@ -160,6 +160,12 @@ These services do not check who may call them; the Filament screens do.
   - The page URL the editor's Preview sends you to comes from the `PageUrlResolver` contract
     (default: the custom route or `/pages/{slug}`); the address of a shared link from the route
     named in `filagora-cms.preview.share_route`. Both are yours to provide.
+  - *Appearance*: a page can carry a background (plain white, or none) and a border (none),
+    stored in `background_style` and `border_style` and staged, published, versioned and
+    previewed with the page's other fields. Empty means the site's normal look. The package only
+    stores and edits the choices; the site draws them. The page form shows the section only for
+    pages the host's `PageAppearanceSupport` binding says it draws them for (the default says
+    none), asked with the slug and normalised custom route as typed.
   - *Reusable blocks*: list (type filter, pending-changes badge), create, an editor that works on
     the staged copy (slug changes apply at once), publish, discard, delete, and a versions list.
   - *Block forms*: each of the 19 generic types declares fields with a small DSL
@@ -190,7 +196,7 @@ php artisan filagora:entitlements:sync   # only with entitlements installed
 ```
 
 Schedule `filagora:cms:publish-due` every minute to publish scheduled pages, menus and blocks.
-Implement `PageUrlResolver` if your pages are not served at `/pages/{slug}`. Publish the config
+Implement `PageUrlResolver` if your pages are not served at `/pages/{slug}`. Bind `PageAppearanceSupport` to offer the page appearance choices for the pages your templates draw them for. Publish the config
 with `--tag=filagora-cms-config` and the editor text with `--tag=filagora-cms-lang`.
 
 ## Configuration

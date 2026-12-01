@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Filagora\Cms\Filament\Resources\CmsPages\Schemas;
 
+use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Cms\Filament\Resources\CmsPages\Pages\EditCmsPage;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Support\Models;
+use Filagora\Cms\Support\PageAppearance;
 use Filagora\Cms\Support\WorkflowLabels;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -34,6 +36,7 @@ class CmsPageForm
                 Grid::make(['default' => 1, 'xl' => 2])->schema([
                     Grid::make(1)->schema([
                         self::contentSection(),
+                        self::appearanceSection(),
                         self::seoSection(),
                     ]),
                     Grid::make(1)->schema([
@@ -71,11 +74,13 @@ class CmsPageForm
                     ->required()
                     ->maxLength(255)
                     ->unique(table: (new (Models::class('page')))->getTable(), column: 'slug', ignorable: fn (?CmsPage $record) => $record)
+                    ->live(onBlur: true)
                     ->helperText(__('filagora-cms::ui.cms_page_form.used_for_the_default_page_route')),
                 TextInput::make('custom_route')
                     ->label(__('filagora-cms::ui.cms_page_form.custom_route'))
                     ->maxLength(255)
                     ->nullable()
+                    ->live(onBlur: true)
                     ->placeholder(__('filagora-cms::ui.cms_page_form.mycustompath'))
                     ->rule('regex:/^\/?[A-Za-z0-9\-_\/]+$/')
                     ->validationMessages(['regex' => 'The custom route may only contain letters, numbers, dashes, underscores, and forward slashes.'])
@@ -121,6 +126,33 @@ class CmsPageForm
     private static function characterCount(?string $state, string $template): Htmlable
     {
         return view('filagora-cms::filament.character-count', ['count' => mb_strlen((string) $state), 'template' => $template]);
+    }
+
+    /**
+     * The background and border choices, shown only for pages the site says it draws them for.
+     */
+    public static function appearanceSection(): Section
+    {
+        return Section::make(__('filagora-cms::ui.cms_page_form.appearance'))
+            ->description(__('filagora-cms::ui.cms_page_form.how_the_content_area_is_drawn'))
+            ->columnSpan(1)
+            ->visible(fn (Get $get): bool => app(PageAppearanceSupport::class)->supportsAppearance(
+                filled($get('slug')) ? trim((string) $get('slug')) : null,
+                CmsPage::normalizeRoute($get('custom_route')),
+            ))
+            ->schema([
+                Select::make('background_style')
+                    ->label(__('filagora-cms::ui.cms_page_form.background'))
+                    ->options(PageAppearance::backgrounds())
+                    ->placeholder(__('filagora-cms::ui.page_appearance.default'))
+                    ->helperText(__('filagora-cms::ui.cms_page_form.background_help')),
+                Select::make('border_style')
+                    ->label(__('filagora-cms::ui.cms_page_form.border'))
+                    ->options(PageAppearance::borders())
+                    ->placeholder(__('filagora-cms::ui.page_appearance.default'))
+                    ->helperText(__('filagora-cms::ui.cms_page_form.border_help')),
+            ])
+            ->columns(2);
     }
 
     public static function seoSection(): Section

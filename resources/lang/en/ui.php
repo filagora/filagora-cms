@@ -256,6 +256,19 @@ return [
         'seo_description_help' => "Optional. A summary search engines may show under the title. It doesn't directly affect ranking, but a good one can earn more clicks. Aim for 120–160 characters saying what the page offers and why to visit. Maximum :max.",
         'seo_title_count' => ':count characters (60 recommended)',
         'seo_description_count' => ':count characters (120–160 recommended)',
+        'appearance' => 'Appearance',
+        'how_the_content_area_is_drawn' => 'How the site draws the area that holds the page content. Leave a choice on Default for the normal look.',
+        'background' => 'Background',
+        'background_help' => 'White replaces the usual tinted background. None lets the colour of the site page show through.',
+        'border' => 'Border',
+        'border_help' => 'None removes the line around the content area and its shadow.',
+    ],
+
+    'page_appearance' => [
+        'default' => 'Default',
+        'background_white' => 'Plain white',
+        'background_none' => 'None',
+        'border_none' => 'None',
     ],
 
     'cms_pages_table' => [

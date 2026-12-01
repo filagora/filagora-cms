@@ -6,6 +6,7 @@ namespace Filagora\Cms\Models;
 
 use Filagora\Cms\Enums\CmsPageStatus;
 use Filagora\Cms\Support\Models;
+use Filagora\Cms\Support\PageAppearance;
 use Filagora\Core\Support\Tables;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $preview_token
  * @property string|null $seo_title
  * @property string|null $seo_description
+ * @property string|null $background_style
+ * @property string|null $border_style
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -40,6 +43,8 @@ class CmsPage extends Model
         'preview_token',
         'seo_title',
         'seo_description',
+        'background_style',
+        'border_style',
     ];
 
     public function getTable(): string
@@ -56,6 +61,16 @@ class CmsPage extends Model
     }
 
     /**
+     * A custom route as it is stored: a leading slash and none at the end, or null when blank.
+     */
+    public static function normalizeRoute(?string $route): ?string
+    {
+        $route = trim((string) $route);
+
+        return $route === '' ? null : '/'.trim($route, '/');
+    }
+
+    /**
      * A custom route is kept as `/x/y` (leading slash, no trailing one) and a blank one is null.
      * A page that becomes published without a time is stamped with now.
      */
@@ -63,8 +78,13 @@ class CmsPage extends Model
     {
         static::saving(function (CmsPage $page): void {
             if (is_string($page->custom_route)) {
-                $customRoute = trim($page->custom_route);
-                $page->custom_route = $customRoute === '' ? null : '/'.trim($customRoute, '/');
+                $page->custom_route = self::normalizeRoute($page->custom_route);
+            }
+
+            foreach (PageAppearance::FIELDS as $field) {
+                if (is_string($page->{$field}) && trim($page->{$field}) === '') {
+                    $page->{$field} = null;
+                }
             }
 
             if ($page->status === CmsPageStatus::PUBLISHED && $page->published_at === null) {

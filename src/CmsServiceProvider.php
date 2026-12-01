@@ -7,6 +7,7 @@ namespace Filagora\Cms;
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
 use Filagora\Cms\BlockTypes\GenericBlockTypes;
 use Filagora\Cms\Console\PublishDueCommand;
+use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Cms\Contracts\PageUrlResolver;
 use Filagora\Cms\Contracts\PreviewResolver;
 use Filagora\Cms\Http\Middleware\CarryPreviewToken;
@@ -28,6 +29,7 @@ use Filagora\Cms\Services\PageDraftDiff;
 use Filagora\Cms\Services\PageDrafts;
 use Filagora\Cms\Services\PageVersioning;
 use Filagora\Cms\Support\DefaultPageUrl;
+use Filagora\Cms\Support\NoPageAppearance;
 use Filagora\Cms\Support\WorkflowLabels;
 use Filagora\Core\Modules\Module;
 use Filagora\Core\Modules\ModuleRegistry;
@@ -54,6 +56,7 @@ class CmsServiceProvider extends ServiceProvider
         $this->app->bindIf(PreviewResolver::class, PreviewSession::class);
         $this->app->singleton(PreviewShares::class);
         $this->app->bindIf(PageUrlResolver::class, DefaultPageUrl::class);
+        $this->app->bindIf(PageAppearanceSupport::class, NoPageAppearance::class);
         $this->app->singleton(WorkflowLabels::class);
         $this->app->singleton(MediaAssets::class);
         $this->app->singleton(BlockTypeRegistry::class, function (): BlockTypeRegistry {
