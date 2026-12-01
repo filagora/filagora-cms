@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-01
+
 ### Added
 
 - A page can carry a background (plain white or none) and a border (none), kept in the new `background_style` and `border_style` columns. They are staged in the draft and published, scheduled, versioned, restored and previewed with the page, and the publish summary names them. Empty means the site's normal look, and older drafts and versions leave the page's current choice alone. The migration adds each column only if it is missing.
