@@ -40,6 +40,8 @@ class PageDrafts
         'excerpt',
         'seo_title',
         'seo_description',
+        'background_style',
+        'border_style',
     ];
 
     private static bool $publishing = false;

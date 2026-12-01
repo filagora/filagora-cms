@@ -107,6 +107,22 @@ return [
                     'auto_increment' => false,
                     'generation' => null,
                 ],
+                'background_style' => [
+                    'type' => 'varchar(255)',
+                    'nullable' => true,
+                    'default' => null,
+                    'collation' => 'utf8mb4_unicode_ci',
+                    'auto_increment' => false,
+                    'generation' => null,
+                ],
+                'border_style' => [
+                    'type' => 'varchar(255)',
+                    'nullable' => true,
+                    'default' => null,
+                    'collation' => 'utf8mb4_unicode_ci',
+                    'auto_increment' => false,
+                    'generation' => null,
+                ],
             ],
             'indexes' => [
                 'cms_pages_custom_route_unique' => [

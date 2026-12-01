@@ -5,6 +5,11 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A page can carry a background (plain white or none) and a border (none), kept in the new `background_style` and `border_style` columns. They are staged in the draft and published, scheduled, versioned, restored and previewed with the page, and the publish summary names them. Empty means the site's normal look, and older drafts and versions leave the page's current choice alone. The migration adds each column only if it is missing.
+- The `PageAppearanceSupport` contract says which pages offer these choices; the page form shows its Appearance section only for those. The default offers none, so a site that does not draw them shows no fields that do nothing. The slug and custom route fields now update the form as you leave them, so the section follows what you type.
+
 ## [0.4.5] - 2026-12-01
 
 ### Changed

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Filagora\Cms\BlockTypes\BlockType;
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
+use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\CmsMediaAssetResource;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\Pages\CreateCmsMediaAsset;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\Pages\EditCmsMediaAsset;
@@ -213,6 +214,78 @@ it('counts the characters already saved in the SEO fields, not their bytes', fun
     Livewire::test(EditCmsPage::class, ['record' => $page->getKey()])
         ->assertSee('4 characters (60 recommended)')
         ->assertSee('12 characters (120–160 recommended)');
+});
+
+/**
+ * Makes the site say it draws appearance choices for these slugs and routes, remembering what it was asked.
+ */
+function siteDrawsAppearanceFor(array $slugs, array $routes = []): ArrayObject
+{
+    $asked = new ArrayObject;
+
+    app()->instance(PageAppearanceSupport::class, new class($slugs, $routes, $asked) implements PageAppearanceSupport
+    {
+        public function __construct(private array $slugs, private array $routes, private ArrayObject $asked) {}
+
+        public function supportsAppearance(?string $slug, ?string $customRoute): bool
+        {
+            $this->asked->append([$slug, $customRoute]);
+
+            return in_array($slug, $this->slugs, true) || in_array($customRoute, $this->routes, true);
+        }
+    });
+
+    return $asked;
+}
+
+it('offers no appearance choices unless the site says it draws them', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertFormFieldIsHidden('background_style')
+        ->assertFormFieldIsHidden('border_style')
+        ->assertDontSee('Appearance');
+});
+
+it('offers the appearance choices for the pages the site names, as the slug and route change', function () {
+    cmsEditor();
+    $asked = siteDrawsAppearanceFor(['plain'], ['/privacy']);
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertFormFieldIsHidden('background_style')
+        ->fillForm(['slug' => 'plain'])
+        ->assertFormFieldIsVisible('background_style')
+        ->assertFormFieldIsVisible('border_style')
+        ->assertSee('Appearance')
+        ->fillForm(['slug' => 'templated', 'custom_route' => 'privacy/'])
+        ->assertFormFieldIsVisible('background_style')
+        ->fillForm(['custom_route' => 'services/x'])
+        ->assertFormFieldIsHidden('background_style');
+
+    expect(collect($asked)->pluck(1)->filter()->unique()->values()->all())->toBe(['/privacy', '/services/x']);
+});
+
+it('saves the appearance of a new page and stages edits to it', function () {
+    cmsEditor();
+    siteDrawsAppearanceFor(['plain']);
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'Plain', 'slug' => 'plain', 'background_style' => 'white', 'border_style' => null])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $page = CmsPage::where('slug', 'plain')->firstOrFail();
+
+    expect($page->background_style)->toBe('white')->and($page->border_style)->toBeNull();
+
+    Livewire::test(EditCmsPage::class, ['record' => $page->getKey()])
+        ->assertFormSet(['background_style' => 'white', 'border_style' => null])
+        ->fillForm(['border_style' => 'none'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($page->refresh()->border_style)->toBeNull()
+        ->and($page->draft->payload['page']['border_style'])->toBe('none');
 });
 
 it('opens a page on its working draft and saves edits to the draft, not the live page', function () {
