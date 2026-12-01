@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 
 class CmsPageForm
@@ -114,19 +115,33 @@ class CmsPageForm
             ->columns(1);
     }
 
+    /**
+     * A character count for a field's hint. The page counts again in the browser as the editor types.
+     */
+    private static function characterCount(?string $state, string $template): Htmlable
+    {
+        return view('filagora-cms::filament.character-count', ['count' => mb_strlen((string) $state), 'template' => $template]);
+    }
+
     public static function seoSection(): Section
     {
         return Section::make(__('filagora-cms::ui.cms_page_form.seo'))
             ->description(__('filagora-cms::ui.cms_page_form.optional_fields_for_search_engines_and'))
             ->columnSpan(1)
             ->schema([
-                TextInput::make('seo_title')->label(__('filagora-cms::ui.cms_page_form.seo_title'))->maxLength(255),
+                TextInput::make('seo_title')
+                    ->label(__('filagora-cms::ui.cms_page_form.seo_title'))
+                    ->maxLength(255)
+                    ->helperText(__('filagora-cms::ui.cms_page_form.seo_title_help'))
+                    ->hint(fn (?string $state): Htmlable => self::characterCount($state, __('filagora-cms::ui.cms_page_form.seo_title_count'))),
                 Textarea::make('seo_description')
                     ->label(__('filagora-cms::ui.cms_page_form.seo_description'))
                     ->validationAttribute(__('filagora-cms::ui.cms_page_form.seo_description'))
                     ->rows(3)
                     ->maxLength(self::SUMMARY_MAX_LENGTH)
-                    ->columnSpanFull(),
+                    ->columnSpanFull()
+                    ->helperText(__('filagora-cms::ui.cms_page_form.seo_description_help', ['max' => self::SUMMARY_MAX_LENGTH]))
+                    ->hint(fn (?string $state): Htmlable => self::characterCount($state, __('filagora-cms::ui.cms_page_form.seo_description_count'))),
             ])
             ->columns(1);
     }

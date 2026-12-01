@@ -194,6 +194,27 @@ it('says how the title, excerpt and tags of a page are used', function () {
         ->assertSee('They are not search engine or social media tags.');
 });
 
+it('explains the SEO title and description and counts their characters', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertSee('Used as the browser tab title and offered to search engines.')
+        ->assertSee('Aim for 60 characters or fewer')
+        ->assertSee('Aim for 120–160 characters saying what the page offers and why to visit. Maximum 500.')
+        ->assertSee('0 characters (60 recommended)')
+        ->assertSee('0 characters (120–160 recommended)');
+});
+
+it('counts the characters already saved in the SEO fields, not their bytes', function () {
+    cmsEditor();
+    $page = livePageWithBlocks();
+    $page->update(['seo_title' => 'Café', 'seo_description' => 'Crème brûlée']);
+
+    Livewire::test(EditCmsPage::class, ['record' => $page->getKey()])
+        ->assertSee('4 characters (60 recommended)')
+        ->assertSee('12 characters (120–160 recommended)');
+});
+
 it('opens a page on its working draft and saves edits to the draft, not the live page', function () {
     cmsEditor();
     $page = livePageWithBlocks();
