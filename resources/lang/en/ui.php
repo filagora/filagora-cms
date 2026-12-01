@@ -252,6 +252,10 @@ return [
         'optional_fields_for_search_engines_and' => 'Optional fields for search engines and social previews.',
         'seo_title' => 'SEO title',
         'seo_description' => 'SEO description',
+        'seo_title_help' => 'Optional. Used as the browser tab title and offered to search engines. Leave blank to use the page title. Aim for 60 characters or fewer, as longer titles are often cut off.',
+        'seo_description_help' => "Optional. A summary search engines may show under the title. It doesn't directly affect ranking, but a good one can earn more clicks. Aim for 120–160 characters saying what the page offers and why to visit. Maximum :max.",
+        'seo_title_count' => ':count characters (60 recommended)',
+        'seo_description_count' => ':count characters (120–160 recommended)',
     ],
 
     'cms_pages_table' => [
