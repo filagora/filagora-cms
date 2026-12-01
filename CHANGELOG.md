@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-01
+
 ### Changed
 
 - The page form's SEO title and SEO description say what they are for and how long to make them (60 characters or fewer for the title, 120 to 160 for the description), and show a live character count as you type. The advice is not enforced; the limits stay at 255 and 500 characters.
