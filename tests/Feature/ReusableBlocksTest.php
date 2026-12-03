@@ -155,10 +155,16 @@ it('restores a recorded version into the staged copy from the versions list', fu
         ->and($block->refresh()->name)->toBe('Two');
 });
 
-it('loads a block of a type the registry does not know as JSON, so it can still be edited', function () {
+it('loads a block of a type the registry does not know, says its content is kept, and saves it with that content unchanged', function () {
     $odd = footerBlock(['type' => 'old_site_type', 'slug' => 'odd', 'data' => ['a' => 1]]);
 
     Livewire::test(EditCmsBlock::class, ['record' => $odd->getKey()])
         ->assertFormSet(['type' => 'old_site_type'])
-        ->assertSee('Content (JSON)');
+        ->assertSee('no longer available')
+        ->assertDontSee('Content (JSON)')
+        ->fillForm(['name' => 'Renamed'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($odd->refresh()->draftCopy()->first()->data)->toBe(['a' => 1]);
 });

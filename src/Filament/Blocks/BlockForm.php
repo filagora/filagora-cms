@@ -23,6 +23,7 @@ use Filagora\Cms\Support\Models;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -36,8 +37,9 @@ use Filament\Schemas\Components\Utilities\Set;
 /**
  * The form of a block (type, name, order, and the content fields of its type) and the two
  * conversions around it: a stored block into form state (`fill`), form state into what to store
- * (`prepare`). A block of a registered type with fields gets a form built from those fields;
- * any other type (unknown, or registered without fields) gets a JSON box.
+ * (`prepare`). A block of a registered type with fields gets a form built from those fields. Any
+ * other type (unknown, or registered without fields) has no content to edit here: its stored
+ * content is left exactly as it is, and the form says so.
  *
  * Form state keeps a typed block's content under `data`, so the saved JSON is that state, cleaned.
  */
@@ -70,7 +72,6 @@ final class BlockForm
                 ->afterStateUpdated(function (Set $set, ?string $state) use ($registry): void {
                     // Content is per type: start the new type from its defaults.
                     $set('data', $registry->get((string) $state)?->hydrate([]) ?? []);
-                    $set('data_json', '');
                 }),
             TextInput::make('name')->label(__('filagora-cms::ui.block_form.name'))->maxLength(255),
             TextInput::make('sort_order')->label(__('filagora-cms::ui.block_form.display_order'))->numeric()->minValue(0)->default(0)->required()
@@ -91,11 +92,17 @@ final class BlockForm
             ->visible(fn (Get $get): bool => $current($get)?->hasForm() ?? false)
             ->columnSpanFull();
 
-        $components[] = Textarea::make('data_json')
-            ->label(__('filagora-cms::ui.block_form.content_json'))
-            ->rows(14)
-            ->rules(['nullable', 'json'])
-            ->helperText(__('filagora-cms::ui.block_form.the_blocks_content_as_json_leave'))
+        $components[] = Placeholder::make('no_content_form')
+            ->hiddenLabel()
+            ->content(function (Get $get) use ($registry): string {
+                $key = (string) $get('type');
+
+                return match (true) {
+                    $key === '' => __('filagora-cms::ui.block_form.choose_a_block_type_to_begin'),
+                    $registry->get($key) === null => __('filagora-cms::ui.block_form.type_not_available_content_kept'),
+                    default => __('filagora-cms::ui.block_form.type_has_no_editable_content'),
+                };
+            })
             ->visible(fn (Get $get): bool => ! ($current($get)?->hasForm() ?? false))
             ->columnSpanFull();
 
@@ -115,14 +122,10 @@ final class BlockForm
 
         if ($type?->hasForm()) {
             $record['data'] = $type->hydrate($data);
-            $record['data_json'] = '';
 
             return $record;
         }
 
-        $record['data_json'] = $data !== []
-            ? (string) json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-            : '';
         $record['data'] = [];
 
         return $record;
@@ -137,14 +140,14 @@ final class BlockForm
     public static function prepare(array $form): array
     {
         $type = app(BlockTypeRegistry::class)->get((string) ($form['type'] ?? ''));
-        $json = trim((string) ($form['data_json'] ?? ''));
         $submitted = is_array($form['data'] ?? null) ? $form['data'] : [];
-        unset($form['data_json']);
 
         if ($type?->hasForm()) {
             $form['data'] = $type->normalize($submitted);
         } else {
-            $form['data'] = $json === '' ? null : json_decode($json, true);
+            // No form shows this type's content, so the form has nothing to say about it: leaving the key
+            // out lets a save keep what is stored.
+            unset($form['data']);
         }
 
         return $form;

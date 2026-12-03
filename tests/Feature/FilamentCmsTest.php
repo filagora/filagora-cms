@@ -438,44 +438,47 @@ it('loads a stored block into the form of its type, with defaults for what is mi
         ->assertTableActionDataSet(['type' => 'hero', 'name' => 'Top', 'data.title' => 'Hello', 'data.body' => '', 'data.cta_url' => '']);
 });
 
-it('rejects content that is not JSON for a type that has no form', function () {
+it('has no JSON box, and says what to do before a type is chosen', function () {
     cmsEditor();
-    app(BlockTypeRegistry::class)->register(new BlockType('profile_only', 'Profile only'));
     $page = livePageWithBlocks();
     app(PageDrafts::class)->ensureDraft($page);
 
     Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class])
-        ->callTableAction('create', data: ['type' => 'profile_only', 'sort_order' => 0, 'data_json' => '{not json'])
-        ->assertHasTableActionErrors(['data_json']);
-
-    expect($page->draftBlocks()->count())->toBe(1);
+        ->mountTableAction('create')
+        ->assertSchemaComponentDoesNotExist('data_json')
+        ->assertSchemaComponentExists('no_content_form', checkComponentUsing: fn ($component): bool => $component->isVisible())
+        ->fillForm(['type' => 'divider'])
+        ->assertSchemaComponentExists('no_content_form', checkComponentUsing: fn ($component): bool => ! $component->isVisible());
 });
 
-it('stores JSON content as it is for a type that has no form', function () {
+it('keeps the stored content of a type that has no form when the block is edited', function () {
     cmsEditor();
     app(BlockTypeRegistry::class)->register(new BlockType('profile_only', 'Profile only'));
     $page = livePageWithBlocks();
     app(PageDrafts::class)->ensureDraft($page);
+    $odd = $page->draftBlocks()->create(['type' => 'profile_only', 'name' => 'Odd', 'sort_order' => 4, 'data' => ['a' => [1, 2]]]);
 
     Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class])
-        ->callTableAction('create', data: ['type' => 'profile_only', 'name' => 'Odd', 'sort_order' => 4, 'data_json' => '{"a": [1, 2]}'])
+        ->callTableAction('edit', $odd, data: ['type' => 'profile_only', 'name' => 'Odd renamed', 'sort_order' => 4])
         ->assertHasNoTableActionErrors();
 
-    expect($page->draftBlocks()->where('name', 'Odd')->sole()->data)->toBe(['a' => [1, 2]]);
+    expect($odd->refresh()->name)->toBe('Odd renamed')
+        ->and($odd->data)->toBe(['a' => [1, 2]]);
 });
 
-it('shows a block of a type nobody registered, labelled as unknown, and lets it be edited', function () {
+it('shows a block of a type nobody registered, labelled as unknown, lets it be renamed, and keeps its content', function () {
     cmsEditor();
     $page = livePageWithBlocks();
     app(PageDrafts::class)->ensureDraft($page);
-    $odd = $page->draftBlocks()->create(['type' => 'old_site_type', 'name' => 'Odd', 'sort_order' => 9]);
+    $odd = $page->draftBlocks()->create(['type' => 'old_site_type', 'name' => 'Odd', 'sort_order' => 9, 'data' => ['keep' => 'me']]);
 
     Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class])
         ->assertSee('Unknown type (Old Site Type)')
-        ->callTableAction('edit', $odd, data: ['type' => 'old_site_type', 'name' => 'Odd 2', 'sort_order' => 9, 'data_json' => ''])
+        ->callTableAction('edit', $odd, data: ['type' => 'old_site_type', 'name' => 'Odd 2', 'sort_order' => 9])
         ->assertHasNoTableActionErrors();
 
-    expect($odd->refresh()->name)->toBe('Odd 2');
+    expect($odd->refresh()->name)->toBe('Odd 2')
+        ->and($odd->data)->toBe(['keep' => 'me']);
 });
 
 it('restores a recorded version into the draft from the versions list', function () {
