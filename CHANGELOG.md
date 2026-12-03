@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-03
+
 ### Removed
 
 - The "Content (JSON)" box of the block form is gone. It showed before a type was chosen and for a block whose type has no form of its own, and an editor had no use for it. Before a type is chosen the form says to choose one; a type with no form says it has no content to edit; a block whose type is no longer registered says its content is kept. In every such case saving the block leaves its stored content as it was. A type that needs content should have a form: register its fields with the block type.
