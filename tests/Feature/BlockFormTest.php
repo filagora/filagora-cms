@@ -41,31 +41,26 @@ it('turns a stored typed block into form state, upgrading and defaulting', funct
     $legacy = BlockForm::fill(['type' => 'stat_strip', 'data' => ['title' => 'T', 'items' => ['Plain']]]);
 
     expect($form['data'])->toBe(['style' => 'solid'])
-        ->and($form['data_json'])->toBe('')
         ->and($legacy['data']['items'][0]['headline'])->toBe('Plain');
 });
 
-it('turns a block with no form into a JSON box and back', function () {
+it('leaves the content of a block with no form exactly as stored', function () {
     app(BlockTypeRegistry::class)->register(new BlockType('profile_only', 'Profile only'));
 
-    $form = BlockForm::fill(['type' => 'profile_only', 'data' => ['a' => ['b' => 'é']]]);
+    $form = BlockForm::fill(['type' => 'profile_only', 'name' => 'Odd', 'data' => ['a' => ['b' => 'é']]]);
     $stored = BlockForm::prepare($form);
-    $unknown = BlockForm::fill(['type' => 'never_heard_of', 'data' => null]);
+    $unknown = BlockForm::prepare(BlockForm::fill(['type' => 'never_heard_of', 'name' => 'Old', 'data' => ['x' => 1]]));
 
-    expect($form['data_json'])->toContain('"b": "é"')
-        ->and($form['data'])->toBe([])
-        ->and($stored['data'])->toBe(['a' => ['b' => 'é']])
-        ->and($stored)->not->toHaveKey('data_json')
-        ->and($unknown['data_json'])->toBe('')
-        ->and(BlockForm::prepare(['type' => 'never_heard_of', 'data_json' => ''])['data'])->toBeNull()
-        ->and(BlockForm::prepare(['type' => 'never_heard_of', 'data_json' => '[1,2]'])['data'])->toBe([1, 2]);
+    expect($form['data'])->toBe([])
+        ->and($stored)->not->toHaveKey('data')
+        ->and($stored['name'])->toBe('Odd')
+        ->and($unknown)->not->toHaveKey('data');
 });
 
-it('saves a typed block by cleaning the form state, ignoring a leftover JSON box', function () {
-    $stored = BlockForm::prepare(['type' => 'divider', 'name' => 'Line', 'data' => ['style' => 'dashed', 'other' => 'dropped'], 'data_json' => '{"stale": true}']);
+it('saves a typed block by cleaning the form state', function () {
+    $stored = BlockForm::prepare(['type' => 'divider', 'name' => 'Line', 'data' => ['style' => 'dashed', 'other' => 'dropped']]);
 
-    expect($stored['data'])->toBe(['style' => 'dashed'])
-        ->and($stored)->not->toHaveKey('data_json');
+    expect($stored['data'])->toBe(['style' => 'dashed']);
 });
 
 it('builds a form for every generic type that opens, lists its fields and saves what it shows', function (string $key) {
