@@ -8,9 +8,10 @@ use Filagora\Cms\Models\CmsMediaAsset;
 use Filagora\Cms\Support\Models;
 
 /**
- * An image: a media asset picked from the library, or a URL typed in. On save the asset's public
- * URL is stored beside its id (a URL typed in is the fallback when no asset is chosen), and the
- * alt text falls back to the asset's.
+ * An image: a media asset picked from the library. On save the asset's public URL is stored beside
+ * its id, and the alt text falls back to the asset's. A block saved before images had to come from the
+ * library may hold only a URL; the form carries it through unchanged until a library image replaces it,
+ * and clearing the picked image clears the URL with it.
  */
 final class Media extends Field
 {
@@ -55,7 +56,9 @@ final class Media extends Field
         $id = $stored[$this->assetKey] ?? null;
         $out = [
             $this->assetKey => is_numeric($id) && (int) $id > 0 ? (int) $id : null,
-            $this->urlKey => (string) ($stored[$this->urlKey] ?? ''),
+            // The stored URL of a library image is the asset's own, so it is not carried into the form:
+            // clearing the picker must clear the image. One whose asset is gone keeps its URL.
+            $this->urlKey => $this->asset($id) !== null ? '' : (string) ($stored[$this->urlKey] ?? ''),
         ];
 
         if ($this->altKey !== null) {

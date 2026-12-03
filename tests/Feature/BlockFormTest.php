@@ -4,18 +4,30 @@ declare(strict_types=1);
 
 use Filagora\Cms\BlockTypes\BlockType;
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
+use Filagora\Cms\BlockTypes\Fields\Media;
 use Filagora\Cms\BlockTypes\GenericBlockTypes;
 use Filagora\Cms\Filament\Blocks\BlockForm;
 use Filagora\Cms\Filament\Resources\CmsPages\Pages\EditCmsPage;
 use Filagora\Cms\Filament\Resources\CmsPages\RelationManagers\BlocksRelationManager;
+use Filagora\Cms\Models\CmsMediaAsset;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Services\PageDrafts;
 use Filagora\Cms\Tests\Support\TestUser;
 use Filagora\Entitlements\Models\UserEntitlementGrant;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Hidden;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 use function Pest\Laravel\actingAs;
+
+function formLibraryImage(): CmsMediaAsset
+{
+    Storage::fake('public');
+    Storage::disk('public')->put('cms-media/x.png', 'x');
+
+    return CmsMediaAsset::create(['disk' => 'public', 'path' => 'cms-media/x.png', 'filename' => 'x.png', 'mime_type' => 'image/png'])->refresh();
+}
 
 beforeEach(function () {
     Filament::setCurrentPanel('admin');
@@ -76,4 +88,47 @@ it('starts a block from its type\'s defaults when the type is chosen', function 
         ->mountTableAction('create')
         ->fillForm(['type' => 'cta_band'])
         ->assertSchemaStateSet(['data.theme' => 'dark', 'data.title' => '']);
+});
+
+it('clearing the picked image of a saved block clears its image, while an image saved by address survives a save', function () {
+    $asset = formLibraryImage();
+
+    $picked = BlockForm::fill(['type' => 'image', 'data' => ['asset_id' => $asset->id, 'url' => $asset->publicUrl(), 'alt' => '', 'caption' => '']]);
+    $picked['data']['asset_id'] = null;
+
+    $legacy = BlockForm::fill(['type' => 'image', 'data' => ['asset_id' => null, 'url' => 'https://cdn.example.test/old.png', 'alt' => '', 'caption' => '']]);
+
+    expect(BlockForm::prepare($picked)['data'])->toMatchArray(['asset_id' => null, 'url' => ''])
+        ->and(BlockForm::prepare($legacy)['data'])->toMatchArray(['asset_id' => null, 'url' => 'https://cdn.example.test/old.png']);
+});
+
+it('records an upload from the picker in the library, with its alt text and uploader, and returns its id', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('cms-media/new.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+
+    $id = BlockForm::createUploadedAsset(['path' => 'cms-media/new.png', 'filename' => 'new.png', 'alt_text' => ' A pixel ']);
+    $asset = CmsMediaAsset::findOrFail($id);
+
+    expect($asset->path)->toBe('cms-media/new.png')
+        ->and($asset->filename)->toBe('new.png')
+        ->and($asset->alt_text)->toBe('A pixel')
+        ->and($asset->uploaded_by_id)->toBe(auth()->id())
+        ->and($asset->width())->toBe(1);
+});
+
+it('offers an upload beside the image picker, and an address only as a hidden carrier', function () {
+    $page = CmsPage::create(['slug' => 'p', 'title' => 'P'])->refresh();
+    app(PageDrafts::class)->ensureDraft($page);
+
+    Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class])
+        ->mountTableAction('create')
+        ->fillForm(['type' => 'image'])
+        ->assertSchemaComponentExists('block-data.asset_id', checkComponentUsing: fn ($component): bool => $component->hasCreateOptionActionFormSchema())
+        ->assertSchemaComponentExists('block-data.url', checkComponentUsing: fn ($component): bool => $component instanceof Hidden);
+});
+
+it('shares the picker with the gallery, so its images can be uploaded the same way', function () {
+    $gallery = app(BlockTypeRegistry::class)->get('gallery');
+
+    expect($gallery->fields[0]->fields[0])->toBeInstanceOf(Media::class);
 });
