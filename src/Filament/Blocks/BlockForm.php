@@ -13,9 +13,16 @@ use Filagora\Cms\BlockTypes\Fields\ScalarField;
 use Filagora\Cms\BlockTypes\Fields\ScalarKind;
 use Filagora\Cms\BlockTypes\Fields\StringList;
 use Filagora\Cms\Filament\Forms\CmsMarkdownEditor;
+use Filagora\Cms\Filament\Resources\CmsMediaAssets\CmsMediaAssetResource;
+use Filagora\Cms\Filament\Resources\CmsMediaAssets\Schemas\CmsMediaAssetForm;
+use Filagora\Cms\Media\MediaAssets;
+use Filagora\Cms\Media\MediaUploads;
 use Filagora\Cms\Models\CmsBlock;
 use Filagora\Cms\Models\CmsMediaAsset;
 use Filagora\Cms\Support\Models;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -259,11 +266,20 @@ final class BlockForm
     {
         $components = [
             Select::make($field->assetKey)
-                ->label($field->label.' (from the library)')
+                ->label($field->label)
                 ->options(fn (): array => self::imageOptions())
                 ->searchable()
-                ->helperText($field->help ?? 'Pick an uploaded image, or leave blank and paste a URL below.'),
-            TextInput::make($field->urlKey)->label($field->label.' URL')->url()->helperText(__('filagora-cms::ui.block_form.used_when_no_library_image_is')),
+                ->helperText($field->help ?? __('filagora-cms::ui.block_form.pick_an_image_or_upload_a_new_one'))
+                ->createOptionForm(self::uploadForm())
+                ->createOptionUsing(fn (array $data): int => self::createUploadedAsset($data))
+                ->createOptionAction(fn (Action $action): Action => $action
+                    ->label(__('filagora-cms::ui.block_form.upload_a_new_image'))
+                    ->tooltip(__('filagora-cms::ui.block_form.upload_a_new_image'))
+                    ->modalHeading(__('filagora-cms::ui.block_form.upload_a_new_image'))
+                    ->modalSubmitActionLabel(__('filagora-cms::ui.block_form.upload'))
+                    ->visible(fn (): bool => CmsMediaAssetResource::canCreate())),
+            // Carries the address of an image saved before images had to come from the library.
+            Hidden::make($field->urlKey),
         ];
 
         if ($field->altKey !== null) {
@@ -271,6 +287,51 @@ final class BlockForm
         }
 
         return $components;
+    }
+
+    /**
+     * The fields of the upload offered beside the picker: the file and its alt text, stored at the
+     * root of the media library like any other upload.
+     *
+     * @return list<Component>
+     */
+    private static function uploadForm(): array
+    {
+        return [
+            MediaUploads::configure(FileUpload::make('path'))
+                ->label(__('filagora-cms::ui.block_form.image_file'))
+                ->disk('public')
+                ->directory(CmsMediaAssetForm::ROOT)
+                ->visibility('public')
+                ->image()
+                ->storeFileNamesIn('filename')
+                ->required(),
+            TextInput::make('alt_text')
+                ->label(__('filagora-cms::ui.block_form.alt_text'))
+                ->maxLength(255)
+                ->helperText(__('filagora-cms::ui.cms_media_asset_form.describe_the_image_for_people_who')),
+        ];
+    }
+
+    /**
+     * Records an upload from the picker in the media library and returns its id, which the picker selects.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function createUploadedAsset(array $data): int
+    {
+        $path = trim((string) ($data['path'] ?? ''));
+        $filename = trim((string) ($data['filename'] ?? ''));
+
+        $asset = app(MediaAssets::class)->createFromUploadedPaths(
+            [$path],
+            $filename !== '' ? [$path => $filename] : [],
+            auth()->id(),
+        )->first();
+
+        $asset->forceFill(['alt_text' => trim((string) ($data['alt_text'] ?? '')) ?: null])->save();
+
+        return (int) $asset->id;
     }
 
     /**

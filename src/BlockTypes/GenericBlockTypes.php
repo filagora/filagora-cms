@@ -36,7 +36,15 @@ final class GenericBlockTypes
             ]),
 
             new BlockType('image', 'Image', fields: [
-                Field::media('Image', 'asset_id', 'url', 'alt', 'If the alt text is left blank, the chosen asset\'s alt text is used.'),
+                Field::media('Image', 'asset_id', 'url', 'alt'),
+                Field::select('size', 'Size', [
+                    'natural' => 'The image\'s own size',
+                    'small' => 'Small',
+                    'medium' => 'Medium',
+                    'large' => 'Large',
+                    'full' => 'Full width',
+                ], 'natural', 'Small, medium and large are widths on a wide screen. On a narrow screen every image shrinks to fit.'),
+                Field::select('align', 'Alignment', ['center' => 'Centre', 'left' => 'Left', 'right' => 'Right'], 'center'),
                 Field::markdown('caption', 'Caption'),
             ]),
 

@@ -38,7 +38,7 @@ it('stores a type with no value as empty strings and lists, never missing keys',
     'cta_band' => ['cta_band', ['title' => '', 'body' => '', 'theme' => 'dark', 'primary_label' => '', 'primary_url' => '', 'secondary_label' => '', 'secondary_url' => '']],
     'gallery' => ['gallery', ['items' => []]],
     'hero' => ['hero', ['title' => '', 'body' => '', 'cta_label' => '', 'cta_url' => '', 'background_image_asset_id' => null, 'background_image_url' => '']],
-    'image' => ['image', ['asset_id' => null, 'url' => '', 'alt' => '', 'caption' => '']],
+    'image' => ['image', ['asset_id' => null, 'url' => '', 'alt' => '', 'size' => 'natural', 'align' => 'center', 'caption' => '']],
 ]);
 
 it('trims text and keeps only the type\'s own keys', function () {
@@ -57,10 +57,32 @@ it('resolves a chosen image to its URL and falls back to the typed URL and the a
     $typed = blockType('image')->normalize(['asset_id' => '', 'url' => ' https://example.test/x.png ', 'alt' => ' Mine ']);
     $missing = blockType('image')->normalize(['asset_id' => '99999', 'url' => 'https://example.test/y.png']);
 
-    expect($chosen)->toBe(['asset_id' => $asset->id, 'url' => $asset->publicUrl(), 'alt' => 'From the library', 'caption' => 'c'])
-        ->and($typed)->toBe(['asset_id' => null, 'url' => 'https://example.test/x.png', 'alt' => 'Mine', 'caption' => ''])
+    expect($chosen)->toBe(['asset_id' => $asset->id, 'url' => $asset->publicUrl(), 'alt' => 'From the library', 'size' => 'natural', 'align' => 'center', 'caption' => 'c'])
+        ->and($typed)->toBe(['asset_id' => null, 'url' => 'https://example.test/x.png', 'alt' => 'Mine', 'size' => 'natural', 'align' => 'center', 'caption' => ''])
         ->and($missing['asset_id'])->toBeNull()
         ->and($missing['url'])->toBe('https://example.test/y.png');
+});
+
+it('keeps an image address saved before images had to come from the library, and drops the address of a library image from the form', function () {
+    $asset = libraryImage();
+
+    $legacy = blockType('image')->hydrate(['asset_id' => null, 'url' => 'https://cdn.example.test/old.png', 'alt' => 'Old']);
+    $library = blockType('image')->hydrate(['asset_id' => $asset->id, 'url' => $asset->publicUrl()]);
+    $gone = blockType('image')->hydrate(['asset_id' => 99999, 'url' => 'https://example.test/gone.png']);
+
+    expect($legacy['url'])->toBe('https://cdn.example.test/old.png')
+        ->and($library['url'])->toBe('')
+        ->and($gone['url'])->toBe('https://example.test/gone.png');
+});
+
+it('stores the size and alignment of an image and falls back to its own size, centred', function () {
+    $set = blockType('image')->normalize(['size' => 'medium', 'align' => 'left']);
+    $blank = blockType('image')->normalize(['size' => ' ', 'align' => '']);
+    $old = blockType('image')->hydrate(['asset_id' => null, 'url' => 'https://example.test/a.png', 'alt' => '', 'caption' => '']);
+
+    expect($set)->toMatchArray(['size' => 'medium', 'align' => 'left'])
+        ->and($blank)->toMatchArray(['size' => 'natural', 'align' => 'center'])
+        ->and($old)->toMatchArray(['size' => 'natural', 'align' => 'center']);
 });
 
 it('resolves the images inside a list too', function () {

@@ -5,6 +5,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Every image picker in a block form (Image, Gallery, card grids, hero backgrounds and the rest) has an "Upload a new image" button. The upload goes into the media library, with alt text, and is picked at once. It is offered only to a user who may create media.
+- The Image block has a Size (the image's own size, small, medium, large or full width) and an Alignment (centre, left or right). A block saved before these existed has neither stored; a site decides how it draws such a block, and saving it from the form stores the defaults (the image's own size, centred).
+
+### Changed
+
+- The image picker no longer has an "Image URL" box: an image comes from the media library. A block saved earlier with only an address keeps it, and the form carries it through unchanged. Picking a library image replaces it, and clearing the picked image of a block now clears the image.
+
 ## [0.4.6] - 2026-12-01
 
 ### Added
