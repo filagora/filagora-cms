@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-03
+
 ### Added
 
 - Every image picker in a block form (Image, Gallery, card grids, hero backgrounds and the rest) has an "Upload a new image" button. The upload goes into the media library, with alt text, and is picked at once. It is offered only to a user who may create media.
