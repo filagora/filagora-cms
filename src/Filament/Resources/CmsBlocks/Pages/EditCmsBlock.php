@@ -76,14 +76,19 @@ class EditCmsBlock extends EditRecord
                 ->icon('heroicon-o-rocket-launch')
                 ->color('success')
                 ->modalHeading(__('filagora-cms::ui.edit_cms_block.publish_block'))
-                ->modalDescription(__('filagora-cms::ui.edit_cms_block.this_makes_the_draft_live_everywhere'))
-                ->visible(fn (): bool => $this->block()->draftCopy()->exists())
+                ->modalDescription(fn (): string => $this->block()->draftCopy()->exists()
+                    ? __('filagora-cms::ui.edit_cms_block.this_makes_the_draft_live_everywhere')
+                    : __('filagora-cms::ui.edit_cms_block.this_makes_the_block_live_everywhere'))
+                ->visible(fn (): bool => $this->block()->draftCopy()->exists() || ! $this->block()->is_published)
                 ->schema([
                     Textarea::make('summary')->label(__('filagora-cms::ui.edit_cms_block.version_summary'))->rows(2)->maxLength(255),
                 ])
                 ->action(function (array $data): void {
                     try {
-                        $version = app(BlockDrafts::class)->publish($this->block(), auth()->user(), $data['summary'] ?? null);
+                        $drafts = app(BlockDrafts::class);
+                        $version = $this->block()->draftCopy()->exists()
+                            ? $drafts->publish($this->block(), auth()->user(), $data['summary'] ?? null, live: true)
+                            : $drafts->setLive($this->block(), true, auth()->user());
                     } catch (DraftOperationFailed $e) {
                         Notification::make()->danger()->title(__('filagora-cms::ui.edit_cms_block.cannot_publish'))->body($e->getMessage())->send();
 
@@ -92,6 +97,18 @@ class EditCmsBlock extends EditRecord
 
                     $this->refreshAfterChange();
                     Notification::make()->success()->title(__('filagora-cms::ui.edit_cms_block.published'))->body(__('filagora-cms::ui.common.version_is_live', ['number' => $version->version_number]))->send();
+                }),
+            Action::make('unpublish')
+                ->label(__('filagora-cms::ui.edit_cms_block.unpublish'))
+                ->icon('heroicon-o-eye-slash')
+                ->color('warning')
+                ->requiresConfirmation()
+                ->modalDescription(__('filagora-cms::ui.edit_cms_block.unpublish_description'))
+                ->visible(fn (): bool => (bool) $this->block()->is_published)
+                ->action(function (): void {
+                    app(BlockDrafts::class)->setLive($this->block(), false, auth()->user());
+                    $this->refreshAfterChange();
+                    Notification::make()->success()->title(__('filagora-cms::ui.edit_cms_block.unpublished'))->send();
                 }),
             Action::make('discard_draft')
                 ->label(__('filagora-cms::ui.edit_cms_block.discard_draft'))

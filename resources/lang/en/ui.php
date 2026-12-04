@@ -62,7 +62,12 @@ return [
     'edit_cms_block' => [
         'save_draft' => 'Save draft',
         'publish' => 'Publish',
-        'publish_block' => 'Publish block',
+        'publish_block' => 'Publish changes',
+        'this_makes_the_block_live_everywhere' => 'This shows the block to visitors, wherever the site uses its slug, and records a version.',
+        'publish_description' => 'Shows this block to visitors at once, wherever the site uses its slug. Any unpublished edits stay a draft.',
+        'unpublish' => 'Unpublish',
+        'unpublish_description' => 'Hides this block from visitors at once, wherever the site uses its slug. Nothing is deleted. Any unpublished edits stay a draft.',
+        'unpublished' => 'Block unpublished',
         'this_makes_the_draft_live_everywhere' => 'This makes the draft live everywhere this block is rendered and records a version.',
         'version_summary' => 'Version summary',
         'cannot_publish' => 'Cannot publish',
@@ -100,6 +105,9 @@ return [
         'what_your_site_looks_the_block' => 'What your site looks the block up by. A change applies at once; the rest is staged.',
         'published' => 'Published',
         'a_block_that_is_not_published' => 'A block that is not published is not served to visitors.',
+        'status' => 'Status',
+        'status_live' => 'Live: visitors see it wherever the site uses this slug. Use "Unpublish" above to hide it.',
+        'status_offline' => 'Not published: visitors do not see it. Use "Publish" above to show it.',
         'content' => 'Content',
     ],
 
