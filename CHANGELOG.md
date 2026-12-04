@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.10] - 2026-12-04
+
 ### Changed
 
 - A reusable block can be unpublished with one click, as a page can: **Unpublish** on the block's edit page and in the list, asking for confirmation and acting at once, with a version recorded. **Publish** now also shows for an unpublished block and puts it live at once; with unpublished edits it applies them too. Before, the Published toggle only staged the change, so a block stayed live until the editor saved a draft and then published it. The toggle now shows only when a block is created; on an existing block the page shows its status. Unpublished edits stay a draft when a block is unpublished.
