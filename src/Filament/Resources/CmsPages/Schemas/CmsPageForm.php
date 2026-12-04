@@ -55,20 +55,30 @@ class CmsPageForm
     public static function contentSection(): Section
     {
         return Section::make(__('filagora-cms::ui.cms_page_form.page_content'))
-            ->description(__('filagora-cms::ui.cms_page_form.set_the_page_title_url_and'))
+            ->description(__('filagora-cms::ui.cms_page_form.set_the_page_label_heading_url_and'))
             ->columnSpan(1)
             ->schema([
                 TextInput::make('title')
-                    ->label(__('filagora-cms::ui.cms_page_form.page_title'))
+                    ->label(__('filagora-cms::ui.cms_page_form.page_label'))
                     ->required()
                     ->maxLength(255)
-                    ->helperText(__('filagora-cms::ui.cms_page_form.shown_as_the_main_heading'))
+                    ->helperText(__('filagora-cms::ui.cms_page_form.page_label_help'))
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
+                    ->afterStateUpdated(function (Get $get, Set $set, string $operation, ?string $old, ?string $state): void {
                         if (($get('slug') ?? '') === Str::slug((string) $old)) {
                             $set('slug', Str::slug((string) $state));
                         }
+
+                        // A new page starts with its label as its heading, which the editor can change or clear.
+                        // An existing page's heading stays its own: the label is only an editor's name for it.
+                        if ($operation === 'create' && trim((string) ($get('page_heading') ?? '')) === trim((string) $old)) {
+                            $set('page_heading', (string) $state);
+                        }
                     }),
+                TextInput::make('page_heading')
+                    ->label(__('filagora-cms::ui.cms_page_form.page_heading'))
+                    ->maxLength(255)
+                    ->helperText(__('filagora-cms::ui.cms_page_form.page_heading_help')),
                 TextInput::make('slug')
                     ->label(__('filagora-cms::ui.cms_page_form.slug'))
                     ->required()

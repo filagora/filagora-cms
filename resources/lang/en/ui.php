@@ -237,9 +237,11 @@ return [
 
     'cms_page_form' => [
         'page_content' => 'Page content',
-        'set_the_page_title_url_and' => 'Set the page title, URL, and summary content first.',
-        'page_title' => 'Page title',
-        'shown_as_the_main_heading' => 'Most page layouts show this as the main heading. It is also the browser tab title when there is no SEO title. The site theme sets how it looks.',
+        'set_the_page_label_heading_url_and' => 'Set the page label, heading, URL, and summary content first.',
+        'page_label' => 'Page label',
+        'page_heading' => 'Page heading',
+        'page_label_help' => 'Names the page for editors, in the dashboard\'s lists. It is not the heading shown on the page.',
+        'page_heading_help' => 'The main heading at the top of the page. Leave it blank to show no heading, for example when a block supplies the main heading. A page should have only one.',
         'slug' => 'Slug',
         'used_for_the_default_page_route' => 'Used for the default page route at /pages/{slug}.',
         'custom_route' => 'Custom route',

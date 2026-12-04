@@ -19,6 +19,7 @@ const CMS_TABLES = [
 const CMS_MIGRATION = '2026_10_12_100000_create_filagora_cms_tables';
 const CMS_TITLE_MIGRATION = '2026_11_20_000000_add_title_to_cms_navigations_table';
 const CMS_APPEARANCE_MIGRATION = '2026_12_02_000000_add_appearance_to_cms_pages_table';
+const CMS_HEADING_MIGRATION = '2026_12_04_000000_add_page_heading_to_cms_pages_table';
 
 function cmsMigration(string $name = CMS_MIGRATION): object
 {
@@ -31,6 +32,7 @@ function cmsMigration(string $name = CMS_MIGRATION): object
 function cmsMigrations(string $direction): void
 {
     if ($direction === 'down') {
+        cmsMigration(CMS_HEADING_MIGRATION)->down();
         cmsMigration(CMS_APPEARANCE_MIGRATION)->down();
         cmsMigration(CMS_TITLE_MIGRATION)->down();
         cmsMigration()->down();
@@ -41,6 +43,7 @@ function cmsMigrations(string $direction): void
     cmsMigration()->up();
     cmsMigration(CMS_TITLE_MIGRATION)->up();
     cmsMigration(CMS_APPEARANCE_MIGRATION)->up();
+    cmsMigration(CMS_HEADING_MIGRATION)->up();
 }
 
 function cmsSnapshot()
@@ -59,7 +62,7 @@ afterEach(function () {
 it('ships a snapshot of the fourteen tables that matches the migration, column order included', function () {
     expect(cmsSnapshot())->not->toBeNull()
         ->and(array_keys(cmsSnapshot()->tables))->toBe(CMS_TABLES)
-        ->and(cmsSnapshot()->migrationNames())->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION]);
+        ->and(cmsSnapshot()->migrationNames())->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION, CMS_HEADING_MIGRATION]);
 
     foreach (cmsSnapshot()->tables as $base => $expected) {
         expect(TableShape::inspect($base)->differencesFrom($expected, compareColumnOrder: true))->toBe([], $base);
@@ -99,7 +102,7 @@ function existingCmsTables(bool $withExtra): void
 {
     config(['filagora.table_prefix' => '']);
     cmsMigrations('up');
-    DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION])->delete();
+    DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION, CMS_HEADING_MIGRATION])->delete();
 
     if ($withExtra) {
         Schema::table('cms_pages', fn (Blueprint $table) => $table->unsignedBigInteger('legacy_content_id')->nullable()->unique('cms_pages_legacy_content_id_unique'));
@@ -116,11 +119,11 @@ it('adopts the tables of an existing site and records the migration', function (
     $plan = app(Adopter::class)->planFor(cmsSnapshot());
 
     expect($plan->status)->toBe(AdoptionStatus::Adoptable, implode('; ', $plan->differences))
-        ->and($plan->pendingMigrations)->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION]);
+        ->and($plan->pendingMigrations)->toBe([CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION, CMS_HEADING_MIGRATION]);
 
     $this->artisan('filagora:adopt', ['--package' => 'cms'])->assertExitCode(0);
 
-    expect(DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION])->count())->toBe(3);
+    expect(DB::table('migrations')->whereIn('migration', [CMS_MIGRATION, CMS_TITLE_MIGRATION, CMS_APPEARANCE_MIGRATION, CMS_HEADING_MIGRATION])->count())->toBe(4);
 });
 
 it('names an undeclared extra column, and accepts it once a profile declares it exactly', function () {
@@ -162,4 +165,24 @@ it('refuses a site that lost an index or a foreign key', function () {
     expect($plan->status)->toBe(AdoptionStatus::Mismatch)
         ->and(implode('; ', $plan->differences))->toContain('cms_blocks: index cms_blocks_is_draft_index is missing')
         ->and(implode('; ', $plan->differences))->toContain('cms_page_drafts_updated_by_id_foreign');
+});
+
+it('starts each page\'s heading as its title where it adds the column, and keeps the headings of a site that has it', function () {
+    config(['filagora.table_prefix' => '']);
+    cmsMigrations('up');
+
+    DB::table('cms_pages')->insert([
+        ['slug' => 'a', 'title' => 'Alpha', 'status' => 'published', 'created_at' => now(), 'updated_at' => now()],
+        ['slug' => 'b', 'title' => 'Beta', 'status' => 'draft', 'created_at' => now(), 'updated_at' => now()],
+    ]);
+    Schema::table('cms_pages', fn (Blueprint $table) => $table->dropColumn('page_heading'));
+
+    cmsMigration(CMS_HEADING_MIGRATION)->up();
+
+    expect(DB::table('cms_pages')->orderBy('slug')->pluck('page_heading', 'slug')->all())->toBe(['a' => 'Alpha', 'b' => 'Beta']);
+
+    DB::table('cms_pages')->where('slug', 'a')->update(['page_heading' => 'Chosen']);
+    cmsMigration(CMS_HEADING_MIGRATION)->up();
+
+    expect(DB::table('cms_pages')->where('slug', 'a')->value('page_heading'))->toBe('Chosen');
 });

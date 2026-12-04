@@ -38,6 +38,7 @@ class CmsPageDatabaseSearch
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $word).'%';
             $builder->where(fn (Builder $match) => $match
                 ->where('title', 'like', $like)
+                ->orWhere('page_heading', 'like', $like)
                 ->orWhere('excerpt', 'like', $like)
                 ->orWhere('seo_title', 'like', $like)
                 ->orWhere('seo_description', 'like', $like)

@@ -37,6 +37,7 @@ class PageDrafts
         'slug',
         'custom_route',
         'title',
+        'page_heading',
         'excerpt',
         'seo_title',
         'seo_description',

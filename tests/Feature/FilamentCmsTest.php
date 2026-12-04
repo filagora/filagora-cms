@@ -190,7 +190,8 @@ it('says how the title, excerpt and tags of a page are used', function () {
     cmsEditor();
 
     Livewire::test(CreateCmsPage::class)
-        ->assertSee('Most page layouts show this as the main heading.')
+        ->assertSee('Names the page for editors, in the dashboard\'s lists. It is not the heading shown on the page.')
+        ->assertSee('The main heading at the top of the page. Leave it blank to show no heading')
         ->assertSee('A short plain-text summary of up to 500 characters.')
         ->assertSee('They are not search engine or social media tags.');
 });
@@ -286,6 +287,35 @@ it('saves the appearance of a new page and stages edits to it', function () {
 
     expect($page->refresh()->border_style)->toBeNull()
         ->and($page->draft->payload['page']['border_style'])->toBe('none');
+});
+
+it('starts a new page\'s heading from its label, and leaves an existing page\'s heading alone when its label changes', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'Fresh'])
+        ->assertFormSet(['page_heading' => 'Fresh', 'slug' => 'fresh'])
+        ->fillForm(['page_heading' => 'Own heading'])
+        ->fillForm(['title' => 'Fresher'])
+        ->assertFormSet(['page_heading' => 'Own heading']);
+
+    $page = livePageWithBlocks();
+
+    Livewire::test(EditCmsPage::class, ['record' => $page->getKey()])
+        ->assertFormSet(['title' => 'About', 'page_heading' => 'About'])
+        ->fillForm(['title' => 'About (admin name)'])
+        ->assertFormSet(['page_heading' => 'About']);
+});
+
+it('saves a page with no heading, which shows none', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'No heading', 'slug' => 'no-heading', 'page_heading' => ''])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(CmsPage::where('slug', 'no-heading')->firstOrFail()->page_heading)->toBeNull();
 });
 
 it('opens a page on its working draft and saves edits to the draft, not the live page', function () {
