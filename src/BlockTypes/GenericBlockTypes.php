@@ -52,7 +52,7 @@ final class GenericBlockTypes
                 Field::items('items', 'Images', [
                     Field::media('Image', 'asset_id', 'url', 'alt'),
                     Field::markdown('caption', 'Caption', rows: 2),
-                ], help: 'Several images shown together. One image per row.'),
+                ], help: 'Add one entry for each image, up to 24. They show side by side in equal tiles, three across on a wide screen, with each picture fitted inside its tile.', max: 24),
             ]),
 
             new BlockType('card_grid', 'Card grid', fields: [

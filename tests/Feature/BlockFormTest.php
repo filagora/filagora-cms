@@ -127,3 +127,40 @@ it('shares the picker with the gallery, so its images can be uploaded the same w
 
     expect($gallery->fields[0]->fields[0])->toBeInstanceOf(Media::class);
 });
+
+function galleryItems(int $count): array
+{
+    return array_map(fn (int $i): array => ['asset_id' => null, 'url' => "https://example.test/{$i}.png", 'alt' => "Image {$i}", 'caption' => ''], range(1, $count));
+}
+
+it('saves a gallery of up to 24 images and refuses a 25th', function () {
+    $page = CmsPage::create(['slug' => 'p', 'title' => 'P'])->refresh();
+    app(PageDrafts::class)->ensureDraft($page);
+
+    $manager = Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class]);
+
+    $manager->callTableAction('create', data: ['type' => 'gallery', 'name' => 'Full', 'sort_order' => 1, 'data' => ['items' => galleryItems(24)]])
+        ->assertHasNoTableActionErrors();
+    expect($page->draftBlocks()->where('name', 'Full')->sole()->data['items'])->toHaveCount(24);
+
+    Livewire::test(BlocksRelationManager::class, ['ownerRecord' => $page, 'pageClass' => EditCmsPage::class])
+        ->callTableAction('create', data: ['type' => 'gallery', 'name' => 'Over', 'sort_order' => 2, 'data' => ['items' => galleryItems(25)]])
+        ->assertHasTableActionErrors();
+
+    expect($page->draftBlocks()->where('name', 'Over')->exists())->toBeFalse();
+});
+
+it('keeps a gallery saved with more than 24 images as it is, and only refuses it when it is saved again', function () {
+    $big = ['items' => galleryItems(30)];
+
+    expect(BlockForm::fill(['type' => 'gallery', 'data' => $big])['data']['items'])->toHaveCount(30)
+        ->and(BlockForm::prepare(BlockForm::fill(['type' => 'gallery', 'data' => $big]))['data']['items'])->toHaveCount(30);
+});
+
+it('says in the gallery help that images sit side by side in equal tiles, up to 24', function () {
+    $items = app(BlockTypeRegistry::class)->get('gallery')->fields[0];
+
+    expect($items->max)->toBe(24)
+        ->and($items->help)->toContain('up to 24')->toContain('equal tiles')
+        ->and($items->help)->not->toContain('One image per row');
+});

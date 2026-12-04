@@ -104,9 +104,9 @@ abstract class Field
      * @param  list<Field>  $fields
      * @param  string|null  $legacyScalarKey  An old stored item that is just a string becomes `[$legacyScalarKey => string]`.
      */
-    public static function items(string $key, string $label, array $fields, ?string $titleKey = null, ?string $legacyScalarKey = null, ?string $help = null): Items
+    public static function items(string $key, string $label, array $fields, ?string $titleKey = null, ?string $legacyScalarKey = null, ?string $help = null, ?int $max = null): Items
     {
-        return new Items($key, $label, $fields, $titleKey, $legacyScalarKey, $help);
+        return new Items($key, $label, $fields, $titleKey, $legacyScalarKey, $help, null, $max);
     }
 
     public static function media(string $label, string $assetKey = 'asset_id', string $urlKey = 'url', ?string $altKey = null, ?string $help = null): Media
