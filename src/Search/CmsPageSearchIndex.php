@@ -52,7 +52,7 @@ final class CmsPageSearchIndex implements SearchIndex
 
         return new Document($model->getKey(), [
             'slug' => $model->slug,
-            'title' => $model->title,
+            'title' => $model->displayTitle(),
             'excerpt' => (string) $model->excerpt,
             'seo_title' => (string) $model->seo_title,
             'seo_description' => (string) $model->seo_description,

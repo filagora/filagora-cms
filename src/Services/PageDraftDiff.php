@@ -16,7 +16,8 @@ use Illuminate\Support\Str;
 class PageDraftDiff
 {
     private const FIELD_LABELS = [
-        'title' => 'Title',
+        'title' => 'Page label',
+        'page_heading' => 'Page heading',
         'slug' => 'Slug',
         'custom_route' => 'Custom route',
         'excerpt' => 'Excerpt',

@@ -46,6 +46,7 @@ class PageVersioning
                 'id' => (int) $page->id,
                 'slug' => (string) $page->slug,
                 'title' => (string) $page->title,
+                'page_heading' => $page->page_heading,
                 'excerpt' => $page->excerpt,
                 'status' => $page->status->value,
                 'published_at' => $page->published_at?->toAtomString(),

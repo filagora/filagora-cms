@@ -5,6 +5,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A page has a **Page heading**, stored in a new nullable `page_heading` column of the CMS pages table: the main heading a site draws at the top of the page (its `<h1>`). Blank means the page draws no heading, for example when a block supplies it. It is staged, published, versioned, restored, previewed and shown in the draft comparison with the page's other fields, and the page search finds it. The migration fills the column from the title for every existing page, so no page changes; a page created without the key gets its title as heading, and the form fills a new page's heading from its label until the heading is edited.
+- `CmsPage::displayTitle()` returns the heading, or the label when there is none, for a site's browser-tab title, search results and structured data.
+
+### Changed
+
+- The page form's "Title" is now **Page label**. It names the page for editors, in the dashboard's lists, and is no longer described as the page's heading.
+
 ## [0.4.8] - 2026-12-03
 
 ### Removed

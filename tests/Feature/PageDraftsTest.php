@@ -54,7 +54,7 @@ it('seeds the working draft from live content: fields, tags, and a staged copy o
         ->and($draft->is_dirty)->toBeFalse()
         ->and($draft->updated_by_id)->toBe($actor->id)
         ->and($draft->base_version_id)->toBeNull()
-        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null, 'background_style' => null, 'border_style' => null])
+        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'page_heading' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null, 'background_style' => null, 'border_style' => null])
         ->and($draft->payload['tag_ids'])->toHaveCount(1);
 
     $staged = $page->draftBlocks()->get();
@@ -317,7 +317,7 @@ it('records a snapshot of the page, its tags by name and its blocks in order', f
     $snapshot = drafts()->publish($page)->snapshot;
 
     expect(array_keys($snapshot))->toBe(['page', 'tags', 'blocks'])
-        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description', 'background_style', 'border_style'])
+        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'page_heading', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description', 'background_style', 'border_style'])
         ->and($snapshot['page']['title'])->toBe('Snap')
         ->and($snapshot['page']['status'])->toBe('published')
         ->and($snapshot['tags'][0]['slug'])->toBe('news')
@@ -625,4 +625,40 @@ it('restores the appearance of a version that recorded one, and keeps the curren
 
     expect(drafts()->restoreVersionToDraft($page, $withAppearance)->payload['page'])->toMatchArray(['background_style' => 'white', 'border_style' => null]);
     expect(drafts()->restoreVersionToDraft($page, $older)->payload['page'])->toMatchArray(['background_style' => 'none', 'border_style' => 'none']);
+});
+
+it('stages, publishes and versions the page heading, names it in the change summary, and keeps the current heading when restoring an older version', function () {
+    $page = sitePage();
+    expect($page->page_heading)->toBe('About');
+
+    drafts()->saveDraftFields($page, ['page_heading' => 'About this project', 'title' => 'About (admin name)']);
+
+    expect($page->refresh()->page_heading)->toBe('About')
+        ->and(collect(app(PageDraftDiff::class)->forPage($page)['fields'])->pluck('label')->all())->toContain('Page heading', 'Page label');
+
+    $withHeading = drafts()->publish($page);
+
+    expect($page->refresh()->page_heading)->toBe('About this project')
+        ->and($withHeading->snapshot['page']['page_heading'])->toBe('About this project');
+
+    $oldSnapshot = $withHeading->snapshot;
+    unset($oldSnapshot['page']['page_heading']);
+    $older = $page->versions()->create(['version_number' => 99, 'snapshot' => $oldSnapshot, 'created_at' => now()]);
+
+    drafts()->saveDraftFields($page, ['page_heading' => null]);
+    drafts()->publish($page);
+
+    expect($page->refresh()->page_heading)->toBeNull()
+        ->and(drafts()->restoreVersionToDraft($page, $withHeading)->payload['page']['page_heading'])->toBe('About this project');
+});
+
+it('uses the heading for a page and falls back to its title, and a page created without a heading takes its title', function () {
+    $made = CmsPage::create(['slug' => 'made', 'title' => 'Made']);
+    $blank = CmsPage::create(['slug' => 'blank', 'title' => 'Blank', 'page_heading' => null]);
+    $own = CmsPage::create(['slug' => 'own', 'title' => 'Own', 'page_heading' => ' Heading ']);
+
+    expect($made->page_heading)->toBe('Made')
+        ->and($blank->page_heading)->toBeNull()
+        ->and($blank->displayTitle())->toBe('Blank')
+        ->and($own->displayTitle())->toBe('Heading');
 });

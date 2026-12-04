@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $seo_description
  * @property string|null $background_style
  * @property string|null $border_style
+ * @property string|null $page_heading
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -45,7 +46,19 @@ class CmsPage extends Model
         'seo_description',
         'background_style',
         'border_style',
+        'page_heading',
     ];
+
+    /**
+     * The name a page goes by where no editor's label is wanted: its heading, or its title when it has none.
+     * The title is the label editors see; the heading is what the page shows as its main heading.
+     */
+    public function displayTitle(): string
+    {
+        $heading = trim((string) $this->page_heading);
+
+        return $heading !== '' ? $heading : trim((string) $this->title);
+    }
 
     public function getTable(): string
     {
@@ -76,6 +89,14 @@ class CmsPage extends Model
      */
     protected static function booted(): void
     {
+        // A page created without saying anything about its heading has its title for one, as every page did
+        // before headings existed. A form that saves a blank heading says so, and the key is then present.
+        static::creating(function (self $page): void {
+            if (! array_key_exists('page_heading', $page->getAttributes())) {
+                $page->page_heading = $page->title;
+            }
+        });
+
         static::saving(function (CmsPage $page): void {
             if (is_string($page->custom_route)) {
                 $page->custom_route = self::normalizeRoute($page->custom_route);
