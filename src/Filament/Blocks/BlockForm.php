@@ -258,6 +258,7 @@ final class BlockForm
             ->collapsible()
             ->collapsed()
             ->itemLabel(fn (array $state): ?string => $titleKey !== null && filled($state[$titleKey] ?? null) ? (string) $state[$titleKey] : null)
+            ->maxItems($field->max)
             ->helperText($field->help)
             ->columnSpanFull();
     }

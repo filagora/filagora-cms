@@ -7,6 +7,7 @@ namespace Filagora\Cms\BlockTypes\Fields;
 /**
  * A repeatable group of fields (cards, links, table rows). Keys an item carries that the group
  * does not know are kept as they are, so data saved by something newer is not lost on an edit.
+ * `max` limits how many items the form accepts; stored data past it is left alone until it is edited.
  */
 final class Items extends Field
 {
@@ -22,13 +23,14 @@ final class Items extends Field
         public readonly ?string $legacyScalarKey = null,
         ?string $help = null,
         ?array $visibleWhen = null,
+        public readonly ?int $max = null,
     ) {
         parent::__construct($key, $label, $help, $visibleWhen);
     }
 
     public function showWhen(array $conditions): static
     {
-        return new self($this->key, $this->label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $conditions);
+        return new self($this->key, $this->label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $conditions, $this->max);
     }
 
     public function normalize(array $input): array
