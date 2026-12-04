@@ -78,13 +78,14 @@ class BlockDrafts
     }
 
     /**
-     * Applies the staged copy to the live block and records a version.
+     * Applies the staged copy to the live block and records a version. `$live` states whether the block is
+     * published afterwards; by default the staged copy decides.
      *
      * @throws DraftOperationFailed When there is no staged copy.
      */
-    public function publish(CmsBlock $block, ?Authenticatable $actor = null, ?string $summary = null): CmsBlockVersion
+    public function publish(CmsBlock $block, ?Authenticatable $actor = null, ?string $summary = null, ?bool $live = null): CmsBlockVersion
     {
-        $version = DB::transaction(function () use ($block, $actor, $summary): CmsBlockVersion {
+        $version = DB::transaction(function () use ($block, $actor, $summary, $live): CmsBlockVersion {
             /** @var CmsBlock|null $draft */
             $draft = $block->draftCopy()->lockForUpdate()->first();
 
@@ -96,13 +97,31 @@ class BlockDrafts
                 'type' => $draft->type,
                 'name' => $draft->name,
                 'sort_order' => $draft->sort_order,
-                'is_published' => $draft->is_published,
+                'is_published' => $live ?? $draft->is_published,
                 'data' => $draft->data,
             ])->save();
 
             $this->staged()->whereKey($draft->id)->delete();
 
             return $this->createVersion($block->fresh() ?? $block, $actor, $summary ?: 'Published');
+        });
+
+        CmsBlockPublished::dispatch($block->fresh() ?? $block, $version, $actor);
+
+        return $version;
+    }
+
+    /**
+     * Publishes or unpublishes the live block at once, without touching the rest of the staged copy,
+     * and records a version. A staged copy keeps its other edits and follows the new state.
+     */
+    public function setLive(CmsBlock $block, bool $live, ?Authenticatable $actor = null): CmsBlockVersion
+    {
+        $version = DB::transaction(function () use ($block, $live, $actor): CmsBlockVersion {
+            $block->forceFill(['is_published' => $live])->save();
+            $block->draftCopy()->lockForUpdate()->first()?->forceFill(['is_published' => $live])->save();
+
+            return $this->createVersion($block->fresh() ?? $block, $actor, $live ? 'Published' : 'Unpublished');
         });
 
         CmsBlockPublished::dispatch($block->fresh() ?? $block, $version, $actor);

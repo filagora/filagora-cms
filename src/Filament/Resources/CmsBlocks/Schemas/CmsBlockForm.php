@@ -7,6 +7,7 @@ namespace Filagora\Cms\Filament\Resources\CmsBlocks\Schemas;
 use Filagora\Cms\Filament\Blocks\BlockForm;
 use Filagora\Cms\Models\CmsBlock;
 use Filagora\Cms\Support\Models;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -31,7 +32,16 @@ class CmsBlockForm
                     Toggle::make('is_published')
                         ->label(__('filagora-cms::ui.cms_block_form.published'))
                         ->helperText(__('filagora-cms::ui.cms_block_form.a_block_that_is_not_published'))
-                        ->default(false),
+                        ->default(false)
+                        ->visibleOn('create'),
+                    // Once a block exists, going live and going offline are buttons that act at once; a toggle
+                    // here would only stage the change until the next Publish.
+                    Placeholder::make('status')
+                        ->label(__('filagora-cms::ui.cms_block_form.status'))
+                        ->content(fn (?CmsBlock $record): string => $record?->is_published
+                            ? __('filagora-cms::ui.cms_block_form.status_live')
+                            : __('filagora-cms::ui.cms_block_form.status_offline'))
+                        ->visibleOn('edit'),
                 ])
                 ->columns(2),
             Section::make(__('filagora-cms::ui.cms_block_form.content'))

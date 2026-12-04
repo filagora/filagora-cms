@@ -155,6 +155,84 @@ it('restores a recorded version into the staged copy from the versions list', fu
         ->and($block->refresh()->name)->toBe('Two');
 });
 
+it('unpublishes a live block and publishes it again at once, from the edit page', function () {
+    $block = footerBlock();
+    Event::fake([CmsBlockPublished::class]);
+
+    Livewire::test(EditCmsBlock::class, ['record' => $block->getKey()])
+        ->assertActionVisible('unpublish')
+        ->assertActionHidden('publish')
+        ->callAction('unpublish')
+        ->assertActionVisible('publish')
+        ->assertActionHidden('unpublish');
+
+    expect($block->refresh()->is_published)->toBeFalse()
+        ->and($block->versions()->latest('version_number')->first()->change_summary)->toBe('Unpublished');
+    Event::assertDispatched(CmsBlockPublished::class);
+
+    Livewire::test(EditCmsBlock::class, ['record' => $block->getKey()])->callAction('publish');
+
+    expect($block->refresh()->is_published)->toBeTrue();
+});
+
+it('publishes an unpublished block that has staged edits, applying them and putting it live', function () {
+    $block = footerBlock(['is_published' => false]);
+    app(BlockDrafts::class)->saveDraft($block, ['name' => 'Staged name']);
+
+    Livewire::test(EditCmsBlock::class, ['record' => $block->getKey()])
+        ->assertActionVisible('publish')
+        ->callAction('publish');
+
+    expect($block->refresh()->is_published)->toBeTrue()
+        ->and($block->name)->toBe('Staged name')
+        ->and($block->draftCopy()->exists())->toBeFalse();
+});
+
+it('keeps unpublished edits as a draft when a block is unpublished, and the draft follows the new state', function () {
+    $block = footerBlock();
+    app(BlockDrafts::class)->saveDraft($block, ['name' => 'Staged name']);
+
+    app(BlockDrafts::class)->setLive($block, false);
+
+    expect($block->refresh()->is_published)->toBeFalse()
+        ->and($block->name)->toBe('Footer')
+        ->and($block->draftCopy()->first()->name)->toBe('Staged name')
+        ->and((bool) $block->draftCopy()->first()->is_published)->toBeFalse();
+});
+
+it('unpublishes and publishes a block from the list', function () {
+    $block = footerBlock();
+
+    Livewire::test(ListCmsBlocks::class)
+        ->callTableAction('unpublish', $block);
+    expect($block->refresh()->is_published)->toBeFalse();
+
+    Livewire::test(ListCmsBlocks::class)
+        ->assertTableActionHidden('unpublish', $block)
+        ->callTableAction('publish', $block);
+    expect($block->refresh()->is_published)->toBeTrue();
+});
+
+it('shows a block\'s status on its edit page instead of a toggle that only stages', function () {
+    $block = footerBlock();
+
+    Livewire::test(EditCmsBlock::class, ['record' => $block->getKey()])
+        ->assertSee('Live: visitors see it')
+        ->assertFormFieldIsHidden('is_published');
+});
+
+it('draws a version snapshot in the colours of the page, so it reads in the dark theme too', function () {
+    $block = footerBlock();
+    $one = app(BlockDrafts::class)->createVersion($block, null, 'Initial');
+
+    $html = view('filagora-cms::filament.version-snapshot', ['version' => $one])->render();
+
+    expect($html)->toContain('Live title')
+        ->and($html)->toContain('color: inherit')
+        ->and($html)->not->toContain('bg-gray-50')
+        ->and($html)->not->toContain('text-gray-800');
+});
+
 it('loads a block of a type the registry does not know, says its content is kept, and saves it with that content unchanged', function () {
     $odd = footerBlock(['type' => 'old_site_type', 'slug' => 'odd', 'data' => ['a' => 1]]);
 
