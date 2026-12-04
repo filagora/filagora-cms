@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.11] - 2026-12-04
+
 ### Changed
 
 - The Gallery block accepts at most 24 images. The form's Add button stops at 24 and saving more is refused with a message. A gallery already saved with more keeps working and is only refused when it is saved again with more than 24.
