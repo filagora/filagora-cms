@@ -212,6 +212,9 @@ differs. Publish it with `php artisan vendor:publish --tag=filagora-cms-config`.
 Extend through documented contracts, events and registries. Anything not documented
 is `@internal`.
 
+Step-by-step guides: [show pages and menus on your site](docs/show-pages-and-menus-on-your-site.md),
+[add a block type](docs/add-a-block-type.md) and [add a menu link kind](docs/add-a-menu-link-kind.md).
+
 ## Testing
 
 ```bash
