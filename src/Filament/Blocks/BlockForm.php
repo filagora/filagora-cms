@@ -33,6 +33,8 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
 
 /**
  * The form of a block (type, name, order, and the content fields of its type) and the two
@@ -221,11 +223,29 @@ final class BlockForm
 
         $component->label($field->label);
 
-        if ($field->help !== null && $field->kind !== ScalarKind::Markdown) {
-            $component->helperText($field->help);
+        // A Markdown editor already carries the note about Markdown.
+        $help = $field->kind !== ScalarKind::Markdown ? $field->help : null;
+
+        if ($field->counter) {
+            $note = $field->kind === ScalarKind::Markdown ? __('filagora-cms::ui.cms_markdown_editor.markdown_is_supported_inline_html_in') : (string) $help;
+
+            $component->helperText(fn (Component $component): HtmlString => self::counted($component->getStatePath(), $note));
+        } elseif ($help !== null) {
+            $component->helperText($help);
         }
 
         return $component;
+    }
+
+    /**
+     * Help text with a count of the characters typed, kept up to date in the browser.
+     */
+    private static function counted(string $statePath, string $note): HtmlString
+    {
+        $count = '($wire.$get('.Js::from($statePath).') ?? \'\').length';
+        $suffix = Js::from(' '.__('filagora-cms::ui.block_form.characters'));
+
+        return new HtmlString(e($note).' <span x-data x-text="'.e($count.' + '.$suffix).'"></span>');
     }
 
     private static function stringList(StringList $field): Component

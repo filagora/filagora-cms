@@ -30,18 +30,35 @@ final class ScalarField extends Field
         public readonly ?Closure $fallback = null,
         public readonly bool $blankFallsBack = false,
         public readonly bool $integer = false,
+        public readonly bool $counter = false,
     ) {
         parent::__construct($key, $label, $help, $visibleWhen);
     }
 
     public function showWhen(array $conditions): static
     {
-        return new self($this->key, $this->label, $this->kind, $this->options, $this->default, $this->help, $conditions, $this->rows, $this->fallback, $this->blankFallsBack, $this->integer);
+        return $this->with(['visibleWhen' => $conditions]);
     }
 
     public function relabel(string $label): static
     {
-        return new self($this->key, $label, $this->kind, $this->options, $this->default, $this->help, $this->visibleWhen, $this->rows, $this->fallback, $this->blankFallsBack, $this->integer);
+        return $this->with(['label' => $label]);
+    }
+
+    /**
+     * A copy with other help text under it.
+     */
+    public function withHelp(string $help): static
+    {
+        return $this->with(['help' => $help]);
+    }
+
+    /**
+     * A copy that shows the editor how many characters the value has. It sets no limit.
+     */
+    public function withCounter(): static
+    {
+        return $this->with(['counter' => true]);
     }
 
     /**
@@ -52,7 +69,7 @@ final class ScalarField extends Field
      */
     public function withFallback(Closure $fallback, bool $whenBlank = false): static
     {
-        return new self($this->key, $this->label, $this->kind, $this->options, $this->default, $this->help, $this->visibleWhen, $this->rows, $fallback, $whenBlank, $this->integer);
+        return $this->with(['fallback' => $fallback, 'blankFallsBack' => $whenBlank]);
     }
 
     /**
@@ -60,7 +77,16 @@ final class ScalarField extends Field
      */
     public function asInteger(): static
     {
-        return new self($this->key, $this->label, $this->kind, $this->options, $this->default, $this->help, $this->visibleWhen, $this->rows, $this->fallback, $this->blankFallsBack, true);
+        return $this->with(['integer' => true]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $changes  Constructor arguments to replace, by name.
+     */
+    private function with(array $changes): static
+    {
+        // Every constructor argument is a property of the same name.
+        return new self(...array_merge(get_object_vars($this), $changes));
     }
 
     public function normalize(array $input): array

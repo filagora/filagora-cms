@@ -5,6 +5,18 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Feature list can be bulleted or numbered and set in one, two or three columns (`list_style`, `columns`). Your view draws them.
+- The Call-to-action band has a **No background** theme (`theme: none`), and its Body shows a character count.
+- The Icon callout takes a library image to show in place of the icon (`image_asset_id`, `image_url`, `image_alt`).
+- `ScalarField::withCounter()` and `withHelp()`, and `Items::withFields()`.
+
+### Changed
+
+- "Warm gradient band" is called **Warm band**.
+- A Logo grid entry picks its image from the media library (`image_asset_id` beside `image_url`). An entry saved with only an address keeps it. "Name" is called **Logo label**, and Link URL says that a relative or full address works.
+
 ## [0.4.12] - 2026-12-08
 
 ### Added

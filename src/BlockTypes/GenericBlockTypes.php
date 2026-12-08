@@ -67,6 +67,8 @@ final class GenericBlockTypes
             new BlockType('feature_list', 'Feature list', fields: [
                 Field::markdown('intro', 'Intro'),
                 Field::strings('items', 'Features', 'A short list of benefits or highlights.', itemLabel: 'Feature'),
+                Field::select('list_style', 'List style', ['bulleted' => 'Bulleted', 'numbered' => 'Numbered'], 'bulleted'),
+                Field::select('columns', 'Columns', ['1' => 'One', '2' => 'Two', '3' => 'Three'], '1', 'A narrow screen shows one column.')->asInteger(), // @phpstan-ignore argument.type (PHP turns the numeric keys into integers)
             ]),
 
             new BlockType('embed', 'Embed', fields: [
@@ -80,8 +82,8 @@ final class GenericBlockTypes
 
             new BlockType('cta_band', 'Call-to-action band', fields: [
                 Field::text('title', 'Title'),
-                Field::markdown('body', 'Body'),
-                Field::select('theme', 'Theme', ['dark' => 'Dark centered band', 'warm' => 'Warm gradient band'], 'dark'),
+                Field::markdown('body', 'Body')->withCounter(),
+                Field::select('theme', 'Theme', ['dark' => 'Dark centered band', 'warm' => 'Warm band', 'none' => 'No background'], 'dark'),
                 Field::text('primary_label', 'Primary button label'),
                 Field::url('primary_url', 'Primary button URL'),
                 Field::text('secondary_label', 'Secondary button label'),
@@ -112,9 +114,9 @@ final class GenericBlockTypes
                 Field::text('title', 'Title'),
                 Field::markdown('body', 'Body'),
                 Field::items('items', 'Logos', [
-                    Field::text('name', 'Name'),
-                    Field::url('url', 'Link URL'),
-                    Field::url('image_url', 'Logo image URL'),
+                    Field::text('name', 'Logo label'),
+                    Field::url('url', 'Link URL', 'An address such as /donate for a page on this site, or a full address for another site.'),
+                    Field::media('Logo image', 'image_asset_id', 'image_url'),
                 ], titleKey: 'name'),
             ]),
 
@@ -132,6 +134,7 @@ final class GenericBlockTypes
                 Field::markdown('body', 'Body'),
                 ...$cta(),
                 Field::text('icon_class', 'Icon class', 'A CSS class for the icon, for example an icon font class.'),
+                Field::media('Image', 'image_asset_id', 'image_url', 'image_alt', help: 'Shown in place of the icon.'),
             ]),
 
             new BlockType('icon_card_grid', 'Icon card grid', fields: [
