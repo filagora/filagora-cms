@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.13] - 2026-12-08
+
 ### Added
 
 - The Feature list can be bulleted or numbered and set in one, two or three columns (`list_style`, `columns`). Your view draws them.
