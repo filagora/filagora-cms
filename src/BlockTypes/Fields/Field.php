@@ -57,6 +57,11 @@ abstract class Field
      */
     abstract public function showWhen(array $conditions): static;
 
+    /**
+     * A copy of this field under another label. The stored key does not change.
+     */
+    abstract public function relabel(string $label): static;
+
     public static function text(string $key, string $label, ?string $help = null): ScalarField
     {
         return new ScalarField($key, $label, ScalarKind::Text, help: $help);

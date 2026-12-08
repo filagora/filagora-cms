@@ -35,6 +35,11 @@ final class Media extends Field
         return new self($this->key, $this->label, $this->assetKey, $this->urlKey, $this->altKey, $this->help, $conditions);
     }
 
+    public function relabel(string $label): static
+    {
+        return new self($this->key, $label, $this->assetKey, $this->urlKey, $this->altKey, $this->help, $this->visibleWhen);
+    }
+
     public function normalize(array $input): array
     {
         $asset = $this->asset($input[$this->assetKey] ?? null);

@@ -39,6 +39,11 @@ final class ScalarField extends Field
         return new self($this->key, $this->label, $this->kind, $this->options, $this->default, $this->help, $conditions, $this->rows, $this->fallback, $this->blankFallsBack, $this->integer);
     }
 
+    public function relabel(string $label): static
+    {
+        return new self($this->key, $label, $this->kind, $this->options, $this->default, $this->help, $this->visibleWhen, $this->rows, $this->fallback, $this->blankFallsBack, $this->integer);
+    }
+
     /**
      * A copy that supplies wording for a block saved before the field existed (the key is absent),
      * and optionally for a blank value. A key saved as an empty string otherwise stays empty.

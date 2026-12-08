@@ -289,15 +289,16 @@ it('saves the appearance of a new page and stages edits to it', function () {
         ->and($page->draft->payload['page']['border_style'])->toBe('none');
 });
 
-it('starts a new page\'s heading from its label, and leaves an existing page\'s heading alone when its label changes', function () {
+it('leaves a page\'s heading to the editor: typing the label never fills it', function () {
     cmsEditor();
 
     Livewire::test(CreateCmsPage::class)
         ->fillForm(['title' => 'Fresh'])
-        ->assertFormSet(['page_heading' => 'Fresh', 'slug' => 'fresh'])
-        ->fillForm(['page_heading' => 'Own heading'])
-        ->fillForm(['title' => 'Fresher'])
-        ->assertFormSet(['page_heading' => 'Own heading']);
+        ->assertFormSet(['page_heading' => null, 'slug' => 'fresh'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(CmsPage::where('slug', 'fresh')->firstOrFail()->page_heading)->toBeNull();
 
     $page = livePageWithBlocks();
 

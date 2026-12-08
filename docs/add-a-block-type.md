@@ -52,6 +52,24 @@ You end up with a new block type that editors can add to a page, with a real for
    $this->app->make(BlockTypeRegistry::class)->alias('quote', 'testimonial');
    ```
 
+## Change every type's form
+
+To give all block types the same fields, extend the registry. The function receives each type that has a form, whether it was registered before or after, and returns the type to use:
+
+```php
+$this->app->make(BlockTypeRegistry::class)->extend(
+    fn (BlockType $type): BlockType => $type->withFields([
+        Field::text('heading', 'Heading'),
+        ...array_map(
+            fn (Field $field): Field => $field->key === 'title' ? $field->relabel('Sub-heading') : $field,
+            $type->fields,
+        ),
+    ]),
+);
+```
+
+The added values are saved in the block's `data` with the type's own, and your block views draw them. Blocks saved earlier do not have the new keys until they are saved again.
+
 ## Check it worked
 
 Open a page in the dashboard and add a block. **Testimonial** is in the list with its form. Save, publish, and the block's `data` holds the fields you defined. The media library's usage count for the photo goes up, because the field tells the package where the asset id sits.

@@ -25,7 +25,7 @@ class CmsBlocksTable
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('draftCopy'))
             ->defaultSort('name')
             ->columns([
-                TextColumn::make('name')->placeholder(__('filagora-cms::ui.cms_blocks_table.unnamed_block'))->searchable()->sortable(),
+                TextColumn::make('name')->label(__('filagora-cms::ui.cms_blocks_table.name'))->placeholder(__('filagora-cms::ui.cms_blocks_table.unnamed_block'))->searchable()->sortable(),
                 TextColumn::make('slug')->searchable()->sortable(),
                 TextColumn::make('type')
                     ->badge()
