@@ -33,6 +33,16 @@ final class Items extends Field
         return new self($this->key, $this->label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $conditions, $this->max);
     }
 
+    /**
+     * A copy of this group with other fields in each item.
+     *
+     * @param  list<Field>  $fields
+     */
+    public function withFields(array $fields): static
+    {
+        return new self($this->key, $this->label, $fields, $this->titleKey, $this->legacyScalarKey, $this->help, $this->visibleWhen, $this->max);
+    }
+
     public function relabel(string $label): static
     {
         return new self($this->key, $label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $this->visibleWhen, $this->max);

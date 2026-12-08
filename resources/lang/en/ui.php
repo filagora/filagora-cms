@@ -36,6 +36,7 @@ return [
     ],
 
     'block_form' => [
+        'characters' => 'characters',
         'type' => 'Type',
         'name' => 'Block label',
         'display_order' => 'Display order',
