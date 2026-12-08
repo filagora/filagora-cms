@@ -64,15 +64,9 @@ class CmsPageForm
                     ->maxLength(255)
                     ->helperText(__('filagora-cms::ui.cms_page_form.page_label_help'))
                     ->live(onBlur: true)
-                    ->afterStateUpdated(function (Get $get, Set $set, string $operation, ?string $old, ?string $state): void {
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $old, ?string $state): void {
                         if (($get('slug') ?? '') === Str::slug((string) $old)) {
                             $set('slug', Str::slug((string) $state));
-                        }
-
-                        // A new page starts with its label as its heading, which the editor can change or clear.
-                        // An existing page's heading stays its own: the label is only an editor's name for it.
-                        if ($operation === 'create' && trim((string) ($get('page_heading') ?? '')) === trim((string) $old)) {
-                            $set('page_heading', (string) $state);
                         }
                     }),
                 TextInput::make('page_heading')

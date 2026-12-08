@@ -37,7 +37,7 @@ return [
 
     'block_form' => [
         'type' => 'Type',
-        'name' => 'Name',
+        'name' => 'Block label',
         'display_order' => 'Display order',
         'lower_values_appear_first' => 'Lower values appear first.',
         'choose_a_block_type_to_begin' => 'Choose a block type to begin. Its fields appear here.',
@@ -112,6 +112,7 @@ return [
     ],
 
     'cms_blocks_table' => [
+        'name' => 'Block label',
         'unnamed_block' => 'Unnamed block',
         'published' => 'Published',
         'draft' => 'Draft',
@@ -236,11 +237,11 @@ return [
         'order' => 'Order',
         'changes' => 'Changes',
         'type' => 'Type',
-        'name' => 'Name',
+        'name' => 'Block label',
         'unnamed_block' => 'Unnamed block',
         'updated' => 'Updated',
         'add_block' => 'Add block',
-        'add_page_block' => 'Add page block',
+        'add_page_block' => 'Add content block',
     ],
 
     'cms_page_form' => [
@@ -249,7 +250,7 @@ return [
         'page_label' => 'Page label',
         'page_heading' => 'Page heading',
         'page_label_help' => 'Names the page for editors, in the dashboard\'s lists. It is not the heading shown on the page.',
-        'page_heading_help' => 'The main heading at the top of the page. Leave it blank to show no heading, for example when a block supplies the main heading. A page should have only one.',
+        'page_heading_help' => 'Optional. The main heading at the top of the page. Leave it blank to show no heading, for example when a block supplies the main heading. A page should have only one.',
         'slug' => 'Slug',
         'used_for_the_default_page_route' => 'Used for the default page route at /pages/{slug}.',
         'custom_route' => 'Custom route',

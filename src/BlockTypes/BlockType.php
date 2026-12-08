@@ -29,6 +29,16 @@ final readonly class BlockType
         public array $fields = [],
     ) {}
 
+    /**
+     * A copy of this type with other fields.
+     *
+     * @param  list<Field>  $fields
+     */
+    public function withFields(array $fields): self
+    {
+        return new self($this->key, $this->label, $this->mediaPaths, $this->description, $fields);
+    }
+
     public function hasForm(): bool
     {
         return $this->fields !== [];

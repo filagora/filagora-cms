@@ -5,6 +5,15 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `BlockTypeRegistry::extend()` changes the form of every block type that has one, so a site or profile package can give them all the same fields, with `BlockType::withFields()` and `Field::relabel()` to rearrange and rename a type's own. Types without a form are left alone.
+
+### Changed
+
+- A block's "Name" is called **Block label** in the block form and lists, and the "Add page block" window is **Add content block**.
+- Typing a new page's label no longer fills in its Page heading. The heading is optional and says so: a page created without one has none.
+
 ## [0.4.11] - 2026-12-04
 
 ### Changed

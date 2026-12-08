@@ -33,6 +33,11 @@ final class Items extends Field
         return new self($this->key, $this->label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $conditions, $this->max);
     }
 
+    public function relabel(string $label): static
+    {
+        return new self($this->key, $label, $this->fields, $this->titleKey, $this->legacyScalarKey, $this->help, $this->visibleWhen, $this->max);
+    }
+
     public function normalize(array $input): array
     {
         return [$this->key => array_map(function (array $item): array {

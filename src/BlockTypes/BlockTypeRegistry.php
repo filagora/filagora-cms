@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Filagora\Cms\BlockTypes;
 
 use BackedEnum;
+use Closure;
 use Illuminate\Support\Str;
 
 /**
@@ -19,6 +20,9 @@ final class BlockTypeRegistry
     /** @var array<string, string> legacy key => canonical key */
     private array $aliases = [];
 
+    /** @var list<Closure(BlockType): BlockType> */
+    private array $extensions = [];
+
     public function register(BlockType $type): void
     {
         $this->types[$type->key] = $type;
@@ -32,6 +36,18 @@ final class BlockTypeRegistry
         $this->aliases[strtolower(trim($legacyKey))] = $canonicalKey;
     }
 
+    /**
+     * Change the form of every type that has one, for example to give them all the same fields.
+     * It applies to types registered before or after, in the order the extensions were added. A
+     * type without a form is left alone, so that its stored content is never rewritten.
+     *
+     * @param  Closure(BlockType): BlockType  $extension
+     */
+    public function extend(Closure $extension): void
+    {
+        $this->extensions[] = $extension;
+    }
+
     public function has(string $key): bool
     {
         return isset($this->types[$this->normalize($key) ?? '']);
@@ -39,7 +55,9 @@ final class BlockTypeRegistry
 
     public function get(string $key): ?BlockType
     {
-        return $this->types[$this->normalize($key) ?? ''] ?? null;
+        $type = $this->types[$this->normalize($key) ?? ''] ?? null;
+
+        return $type === null ? null : $this->extended($type);
     }
 
     /**
@@ -47,7 +65,7 @@ final class BlockTypeRegistry
      */
     public function all(): array
     {
-        return $this->types;
+        return array_map($this->extended(...), $this->types);
     }
 
     /**
@@ -119,6 +137,19 @@ final class BlockTypeRegistry
         }
 
         return false;
+    }
+
+    private function extended(BlockType $type): BlockType
+    {
+        if (! $type->hasForm()) {
+            return $type;
+        }
+
+        foreach ($this->extensions as $extension) {
+            $type = $extension($type);
+        }
+
+        return $type;
     }
 
     /**

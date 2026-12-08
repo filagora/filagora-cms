@@ -176,7 +176,7 @@ These services do not check who may call them; the Filament screens do.
     `strings()`, `items()`, `media()`), passed as the fifth argument of `BlockType`. One
     definition drives the form, normalises what is saved, upgrades older stored shapes and
     derives the media paths (so usage tracking follows). A profile package registers its own
-    types the same way.
+    types the same way, and can change every form at once with `BlockTypeRegistry::extend()`.
 
 #### Still to come
 
