@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.12] - 2026-12-08
+
 ### Added
 
 - `BlockTypeRegistry::extend()` changes the form of every block type that has one, so a site or profile package can give them all the same fields, with `BlockType::withFields()` and `Field::relabel()` to rearrange and rename a type's own. Types without a form are left alone.
