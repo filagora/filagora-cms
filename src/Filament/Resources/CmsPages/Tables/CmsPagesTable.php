@@ -31,13 +31,14 @@ class CmsPagesTable
                     ->badge()
                     ->state(fn (CmsPage $record): string => app(WorkflowLabels::class)->pageBadge($record)['label'])
                     ->color(fn (CmsPage $record): string => app(WorkflowLabels::class)->pageBadge($record)['color']),
-                TextColumn::make('published_at')->dateTime()->sortable()->toggleable(),
+                TextColumn::make('published_at')->label(__('filagora-cms::ui.cms_pages_table.first_published'))->dateTime()->sortable()->toggleable(),
                 TextColumn::make('tags.name')->badge()->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->dateTime()->sortable()->toggleable(),
+                TextColumn::make('updated_at')->label(__('filagora-cms::ui.cms_pages_table.last_published'))->dateTime()->sortable()->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(CmsPageStatus::options()),
             ])
+            ->defaultSort('updated_at', 'desc')
             ->recordActions([EditAction::make()])
             ->recordActionsPosition(RecordActionsPosition::BeforeCells)
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);

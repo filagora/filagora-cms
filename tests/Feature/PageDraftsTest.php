@@ -303,6 +303,19 @@ it('keeps an existing publication time and stamps a future one', function () {
         ->and($future->refresh()->published_at->isFuture())->toBeFalse();
 });
 
+it('moves the page\'s updated time on every publish, even when only blocks changed', function () {
+    $page = sitePage();
+    CmsPage::query()->whereKey($page->id)->update(['updated_at' => now()->subYear()]);
+    $page->refresh();
+
+    $draft = drafts()->ensureDraft($page);
+    $page->draftBlocks()->first()->update(['data' => ['title' => 'Changed']]);
+    drafts()->markDirty($page->id);
+    drafts()->publish($page);
+
+    expect($page->refresh()->updated_at->isAfter(now()->subMinute()))->toBeTrue();
+});
+
 it('defaults the version summary to Published', function () {
     $page = sitePage();
     drafts()->saveDraftFields($page, ['title' => 'x']);
