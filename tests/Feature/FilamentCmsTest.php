@@ -131,6 +131,20 @@ it('hides the wide optional columns of the pages list by default, so it fits a l
         ->and($table->getColumn('status')->isToggleable())->toBeFalse();
 });
 
+it('lists the most recently published page first and names the date columns', function () {
+    cmsEditor();
+    $old = CmsPage::create(['slug' => 'old', 'title' => 'Old', 'status' => 'published'])->refresh();
+    $new = CmsPage::create(['slug' => 'new', 'title' => 'New', 'status' => 'published'])->refresh();
+    CmsPage::query()->whereKey($old->id)->update(['updated_at' => now()->subDay()]);
+    CmsPage::query()->whereKey($new->id)->update(['updated_at' => now()]);
+
+    $component = Livewire::test(ListCmsPages::class)->assertCanSeeTableRecords([$new, $old], inOrder: true);
+    $table = $component->instance()->getTable();
+
+    expect($table->getColumn('updated_at')->getLabel())->toBe('Last published')
+        ->and($table->getColumn('published_at')->getLabel())->toBe('First published');
+});
+
 it('creates a page as an unpublished draft with its tags', function () {
     cmsEditor();
     $tag = CmsTag::create(['name' => 'News', 'slug' => 'news']);

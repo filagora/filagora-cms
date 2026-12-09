@@ -377,6 +377,9 @@ class PageDrafts
                     $page->published_at = now();
                 }
 
+                // A publish that changed only blocks leaves the page row untouched, so stamp it:
+                // "updated" on the pages list then means the last publish.
+                $page->updated_at = now();
                 $page->save();
                 $page->tags()->sync($draft->payload['tag_ids'] ?? []);
                 $this->applyStagedBlocks($page);

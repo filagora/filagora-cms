@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Publishing a page always stamps its updated time, including when only blocks changed. The pages list sorts by it, newest first, and names its date columns **Last published** (updated time) and **First published**.
+
 ## [0.4.13] - 2026-12-08
 
 ### Added

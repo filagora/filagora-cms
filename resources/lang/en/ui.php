@@ -288,6 +288,8 @@ return [
     ],
 
     'cms_pages_table' => [
+        'first_published' => 'First published',
+        'last_published' => 'Last published',
         'state' => 'State',
     ],
 
