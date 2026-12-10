@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.15] - 2026-12-10
+
 ### Fixed
 
 - The page form now refuses a custom route another page already uses (`test`, `/test` and `test/` are the same route), with the message "Another page already uses this custom route." It used to check only the slug, so a duplicate route reached the database's unique key and the editor got a server error.
