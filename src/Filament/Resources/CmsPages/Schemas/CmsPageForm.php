@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Filagora\Cms\Filament\Resources\CmsPages\Schemas;
 
+use Closure;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
 use Filagora\Cms\Filament\Resources\CmsPages\Pages\EditCmsPage;
 use Filagora\Cms\Models\CmsPage;
@@ -88,6 +89,23 @@ class CmsPageForm
                     ->placeholder(__('filagora-cms::ui.cms_page_form.mycustompath'))
                     ->rule('regex:/^\/?[A-Za-z0-9\-_\/]+$/')
                     ->validationMessages(['regex' => 'The custom route may only contain letters, numbers, dashes, underscores, and forward slashes.'])
+                    ->rule(fn (?CmsPage $record): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                        // The table keeps routes as `/x/y`, so `x`, `/x` and `x/` are one route.
+                        $route = CmsPage::normalizeRoute(is_string($value) ? $value : null);
+
+                        if ($route === null) {
+                            return;
+                        }
+
+                        $taken = Models::class('page')::query()
+                            ->where('custom_route', $route)
+                            ->when($record !== null, fn ($query) => $query->whereKeyNot($record->getKey()))
+                            ->exists();
+
+                        if ($taken) {
+                            $fail('Another page already uses this custom route.');
+                        }
+                    })
                     ->helperText(__('filagora-cms::ui.cms_page_form.use_this_when_the_page_should'))
                     ->columnSpanFull(),
                 Textarea::make('excerpt')

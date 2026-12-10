@@ -175,6 +175,35 @@ it('checks a new page: title and slug required, slug unique, route characters', 
         ->assertHasFormErrors(['slug', 'custom_route']);
 });
 
+it('refuses a custom route another page already uses, however it is typed, instead of failing in the database', function () {
+    cmsEditor();
+    $taken = livePageWithBlocks('taken');
+    $taken->update(['custom_route' => '/test']);
+    $other = livePageWithBlocks('other');
+
+    foreach (['/test', 'test', 'test/', '/test/'] as $typed) {
+        Livewire::test(CreateCmsPage::class)
+            ->fillForm(['title' => 'New', 'slug' => 'new-'.md5($typed), 'custom_route' => $typed])
+            ->call('create')
+            ->assertHasFormErrors(['custom_route']);
+    }
+
+    Livewire::test(EditCmsPage::class, ['record' => $other->getKey()])
+        ->fillForm(['custom_route' => 'test'])
+        ->call('save')
+        ->assertHasFormErrors(['custom_route']);
+
+    Livewire::test(EditCmsPage::class, ['record' => $taken->getKey()])
+        ->fillForm(['custom_route' => '/test'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Livewire::test(CreateCmsPage::class)
+        ->fillForm(['title' => 'Free', 'slug' => 'free', 'custom_route' => 'test-two'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+});
+
 it('limits the excerpt and SEO description of a new page to 500 characters', function () {
     cmsEditor();
 
