@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.16] - 2026-12-11
+
 ### Added
 
 - The Icon callout and the Split info panel have a Button icon class box. It starts with the icon the button always had (speech bubbles, an arrow), and clearing it gives a button with no icon. A block saved before keeps its icon until someone clears it.
