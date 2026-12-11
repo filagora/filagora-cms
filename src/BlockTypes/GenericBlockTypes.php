@@ -135,6 +135,7 @@ final class GenericBlockTypes
                 ...$cta(),
                 Field::text('icon_class', 'Icon class', 'A CSS class for the icon, for example an icon font class.'),
                 Field::media('Image', 'image_asset_id', 'image_url', 'image_alt', help: 'Shown in place of the icon.'),
+                Field::text('cta_icon_class', 'Button icon class', 'The icon beside the button label. Clear it for a button with no icon.')->withFallback(fn (array $data): string => 'fa-solid fa-comments'),
             ]),
 
             new BlockType('icon_card_grid', 'Icon card grid', fields: [
@@ -153,6 +154,7 @@ final class GenericBlockTypes
                 Field::text('body_title', 'Body heading'),
                 Field::strings('paragraphs', 'Paragraphs', markdown: true, itemLabel: 'Paragraph'),
                 ...$cta(),
+                Field::text('cta_icon_class', 'Button icon class', 'The icon beside the button label. Clear it for a button with no icon.')->withFallback(fn (array $data): string => 'fa-solid fa-arrow-right-long'),
                 Field::text('specs_title', 'Specs heading'),
                 Field::items('specs', 'Specs', [
                     Field::text('icon_class', 'Icon class'),
