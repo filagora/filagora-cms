@@ -157,9 +157,9 @@ it('round-trips every generic type without changing a saved block', function (st
     'hero' => ['hero', ['title' => 'T', 'body' => 'B', 'cta_label' => 'Go', 'cta_url' => '/go', 'background_image_asset_id' => null, 'background_image_url' => 'https://e.test/a.jpg']],
     'cta_band' => ['cta_band', ['title' => 'T', 'body' => 'B', 'theme' => 'warm', 'primary_label' => 'P', 'primary_url' => '/p', 'secondary_label' => 'S', 'secondary_url' => '/s']],
     'accordion' => ['accordion_list', ['title' => 'T', 'body' => 'B', 'items' => [['title' => 'Q', 'points' => ['a', 'b']]]]],
-    'split' => ['split_info_panel', ['title' => 'T', 'subtitle' => 'S', 'body_title' => 'BT', 'paragraphs' => ['p1', 'p2'], 'cta_label' => 'C', 'cta_url' => '/c', 'specs_title' => 'ST', 'specs' => [['icon_class' => 'i', 'label' => 'L', 'value' => 'V']]]],
+    'split' => ['split_info_panel', ['title' => 'T', 'subtitle' => 'S', 'body_title' => 'BT', 'paragraphs' => ['p1', 'p2'], 'cta_label' => 'C', 'cta_url' => '/c', 'cta_icon_class' => 'fa x', 'specs_title' => 'ST', 'specs' => [['icon_class' => 'i', 'label' => 'L', 'value' => 'V']]]],
     'checklist' => ['checklist_callout', ['title' => 'T', 'subtitle' => 'S', 'items' => [['label' => 'L', 'body' => 'B']], 'callout_title' => 'CT', 'callout_body' => 'CB', 'callout_link_label' => 'CL', 'callout_link_url' => '/cl']],
-    'icon_callout' => ['icon_callout', ['title' => 'T', 'body' => 'B', 'cta_label' => 'C', 'cta_url' => '/c', 'icon_class' => 'fa x', 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '']],
+    'icon_callout' => ['icon_callout', ['title' => 'T', 'body' => 'B', 'cta_label' => 'C', 'cta_url' => '/c', 'icon_class' => 'fa x', 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '', 'cta_icon_class' => 'fa y']],
     'icon_card_grid' => ['icon_card_grid', ['title' => 'T', 'body' => 'B', 'items' => [['title' => 'A', 'icon_class' => 'i', 'body' => 'b']]]],
     'logo_grid' => ['logo_grid', ['title' => 'T', 'body' => 'B', 'items' => [['name' => 'N', 'url' => '/u', 'image_url' => 'https://e.test/l.png', 'image_asset_id' => null]]]],
     'stat_strip' => ['stat_strip', ['title' => 'T', 'items' => [['headline' => 'H', 'icon_class' => 'i', 'url' => '/u', 'emphasize' => true]]]],
@@ -214,4 +214,17 @@ it('saves an integer choice as a number, falling back to the default for anythin
         ->and($field->normalize(['columns' => '9']))->toBe(['columns' => 2])
         ->and($field->normalize([]))->toBe(['columns' => 2])
         ->and($field->hydrate(['columns' => 3]))->toBe(['columns' => '3']);
+});
+
+it('lets the editor change or clear the icon on the button of the Icon callout and the Split info panel (planning #62)', function () {
+    foreach (['icon_callout' => 'fa-solid fa-comments', 'split_info_panel' => 'fa-solid fa-arrow-right-long'] as $type => $icon) {
+        $blockType = app(BlockTypeRegistry::class)->get($type);
+
+        // A block saved before the box existed keeps the icon it always had; a new one starts with it.
+        expect($blockType->hydrate([])['cta_icon_class'])->toBe($icon)
+            ->and($blockType->hydrate(['cta_icon_class' => 'fa-solid fa-star'])['cta_icon_class'])->toBe('fa-solid fa-star')
+            // Cleared stays cleared, so the button has no icon.
+            ->and($blockType->normalize(['cta_icon_class' => '  '])['cta_icon_class'])->toBe('')
+            ->and($blockType->hydrate(['cta_icon_class' => ''])['cta_icon_class'])->toBe('');
+    }
 });
