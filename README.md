@@ -69,9 +69,9 @@ Pages, blocks, navigations, media and a draft, version, schedule and preview wor
   registers its own link kinds (a legal page, a named page of the application, an action such as
   logout) with `NavigationLinkTypes::register()`, giving a resolver from the item's `reference`
   to a URL.
-- **Block types** (`BlockTypeRegistry`): nineteen generic types ship (raw HTML, hero, image,
+- **Block types** (`BlockTypeRegistry`): twenty generic types ship (raw HTML, hero, image,
   gallery, card grid, feature list, embed, divider, call-to-action band, stat strip, link grid,
-  logo grid, accordion, icon callout, icon card grid, split info panel, checklist callout,
+  logo grid, testimonial slider, accordion, icon callout, icon card grid, split info panel, checklist callout,
   comparison matrix and panel). A site registers its own and aliases for old keys. A stored type
   nobody knows still loads and is labelled as unknown. Each type says where its media asset ids
   sit in the block data, which is how `MediaAssetUsage` tells which live blocks use an asset.

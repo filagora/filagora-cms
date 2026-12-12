@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Testimonial slider block (`testimonial_slider`): a Title and Body, and entries with a name, role, library photo, star rating (0 to 5, default 5) and quote. Your view draws the slider.
+
 ## [0.4.16] - 2026-12-11
 
 ### Added

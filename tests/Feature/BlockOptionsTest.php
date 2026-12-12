@@ -53,6 +53,18 @@ it('picks a logo from the media library and keeps the address of one saved befor
         ->and(optionsType('logo_grid')->allMediaPaths())->toContain('items.*.image_asset_id');
 });
 
+it('lets a testimonial carry a library photo and a star rating, five by default', function () {
+    $items = optionsField(optionsType('testimonial_slider')->fields, 'items');
+    assert($items instanceof Items);
+
+    $saved = optionsType('testimonial_slider')->normalize(optionsType('testimonial_slider')->hydrate(['items' => [['name' => 'Ada', 'quote' => 'Great.']]]));
+
+    expect(optionsField($items->fields, 'image_asset_id'))->toBeInstanceOf(Media::class)
+        ->and(optionsField($items->fields, 'stars')->options)->toHaveKeys(['5', '0'])
+        ->and($saved['items'][0])->toMatchArray(['name' => 'Ada', 'stars' => 5, 'quote' => 'Great.', 'image_asset_id' => null])
+        ->and(optionsType('testimonial_slider')->allMediaPaths())->toContain('items.*.image_asset_id');
+});
+
 it('lets an icon callout show a library image', function () {
     expect(optionsField(optionsType('icon_callout')->fields, 'image_asset_id'))->toBeInstanceOf(Media::class)
         ->and(optionsType('icon_callout')->allMediaPaths())->toContain('image_asset_id');

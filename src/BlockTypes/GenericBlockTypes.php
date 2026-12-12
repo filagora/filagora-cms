@@ -120,6 +120,18 @@ final class GenericBlockTypes
                 ], titleKey: 'name'),
             ]),
 
+            new BlockType('testimonial_slider', 'Testimonial slider', fields: [
+                Field::text('title', 'Title'),
+                Field::markdown('body', 'Body'),
+                Field::items('items', 'Testimonials', [
+                    Field::text('name', 'Name'),
+                    Field::text('role', 'Role', 'For example "Store owner" or "Developer".'),
+                    Field::media('Photo', 'image_asset_id', 'image_url', help: 'Without a photo the card shows the name\'s initials.'),
+                    Field::select('stars', 'Stars', ['5' => '5 stars', '4' => '4 stars', '3' => '3 stars', '2' => '2 stars', '1' => '1 star', '0' => 'No stars'], '5')->asInteger(), // @phpstan-ignore argument.type (PHP turns the numeric keys into integers)
+                    Field::textarea('quote', 'Quote', rows: 4),
+                ], titleKey: 'name'),
+            ]),
+
             new BlockType('accordion_list', 'Accordion list', fields: [
                 Field::text('title', 'Title'),
                 Field::markdown('body', 'Body'),
