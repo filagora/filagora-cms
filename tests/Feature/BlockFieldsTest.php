@@ -162,6 +162,7 @@ it('round-trips every generic type without changing a saved block', function (st
     'icon_callout' => ['icon_callout', ['title' => 'T', 'body' => 'B', 'cta_label' => 'C', 'cta_url' => '/c', 'icon_class' => 'fa x', 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '', 'cta_icon_class' => 'fa y']],
     'icon_card_grid' => ['icon_card_grid', ['title' => 'T', 'body' => 'B', 'items' => [['title' => 'A', 'icon_class' => 'i', 'body' => 'b']]]],
     'logo_grid' => ['logo_grid', ['title' => 'T', 'body' => 'B', 'items' => [['name' => 'N', 'url' => '/u', 'image_url' => 'https://e.test/l.png', 'image_asset_id' => null]]]],
+    'testimonial_slider' => ['testimonial_slider', ['title' => 'T', 'body' => 'B', 'items' => [['name' => 'N', 'role' => 'R', 'image_asset_id' => null, 'image_url' => '', 'stars' => 4, 'quote' => 'Q']]]],
     'stat_strip' => ['stat_strip', ['title' => 'T', 'items' => [['headline' => 'H', 'icon_class' => 'i', 'url' => '/u', 'emphasize' => true]]]],
     'panel_card' => ['comparison_panel', ['eyebrow' => 'E', 'title' => 'T', 'paragraphs' => ['p'], 'checklist_items' => ['c'], 'section_tone' => 'gray', 'image_position' => 'start', 'aside_type' => 'card', 'aside_title' => 'AT', 'aside_theme' => 'light', 'aside_rows' => [['icon_class' => 'i', 'label' => 'L', 'value' => 'V']], 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '']],
     'embed' => ['embed', ['url' => 'https://e.test/v', 'html' => '<iframe></iframe>']],

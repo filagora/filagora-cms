@@ -11,14 +11,14 @@ enum TestBlockKind: string
     case Hero = 'hero';
 }
 
-it('ships the nineteen generic types and none of the site-specific ones', function () {
+it('ships the twenty generic types and none of the site-specific ones', function () {
     $registry = app(BlockTypeRegistry::class);
 
     expect(array_keys($registry->all()))->toBe([
         'raw_html', 'hero', 'image', 'gallery', 'card_grid', 'feature_list', 'embed', 'divider', 'cta_band', 'stat_strip',
-        'link_grid', 'logo_grid', 'accordion_list', 'icon_callout', 'icon_card_grid', 'split_info_panel', 'checklist_callout',
+        'link_grid', 'logo_grid', 'testimonial_slider', 'accordion_list', 'icon_callout', 'icon_card_grid', 'split_info_panel', 'checklist_callout',
         'comparison_matrix', 'comparison_panel',
-    ])->and(count(GenericBlockTypes::all()))->toBe(19)
+    ])->and(count(GenericBlockTypes::all()))->toBe(20)
         ->and($registry->has('donation_hero'))->toBeFalse()
         ->and($registry->options()['cta_band'])->toBe('Call-to-action band');
 });
