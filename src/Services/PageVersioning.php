@@ -54,6 +54,7 @@ class PageVersioning
                 'seo_description' => $page->seo_description,
                 'background_style' => $page->background_style,
                 'border_style' => $page->border_style,
+                'layout_style' => $page->layout_style,
             ],
             'tags' => $page->tags
                 ->map(fn ($tag): array => ['id' => (int) $tag->id, 'name' => (string) $tag->name, 'slug' => (string) $tag->slug])

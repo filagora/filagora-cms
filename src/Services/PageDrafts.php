@@ -43,6 +43,7 @@ class PageDrafts
         'seo_description',
         'background_style',
         'border_style',
+        'layout_style',
     ];
 
     private static bool $publishing = false;

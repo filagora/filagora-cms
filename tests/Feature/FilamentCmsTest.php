@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Filagora\Cms\BlockTypes\BlockType;
 use Filagora\Cms\BlockTypes\BlockTypeRegistry;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
+use Filagora\Cms\Contracts\PageLayoutSupport;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\CmsMediaAssetResource;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\Pages\CreateCmsMediaAsset;
 use Filagora\Cms\Filament\Resources\CmsMediaAssets\Pages\EditCmsMediaAsset;
@@ -872,4 +873,35 @@ it('lists preview links and revokes one', function () {
     expect($share->refresh()->revoked_at)->not->toBeNull();
 
     Livewire::test(ListCmsPreviewShares::class)->assertSee('Revoked');
+});
+
+it('offers no page layout choice unless the site says it has one', function () {
+    cmsEditor();
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertFormFieldIsHidden('layout_style')
+        ->assertDontSee('Appearance');
+});
+
+it('offers the page layout choice, and the appearance choices with the framed layout', function () {
+    cmsEditor();
+    app()->instance(PageLayoutSupport::class, new class implements PageLayoutSupport
+    {
+        public function offersLayoutChoice(): bool
+        {
+            return true;
+        }
+    });
+
+    Livewire::test(CreateCmsPage::class)
+        ->assertFormFieldIsVisible('layout_style')
+        ->assertFormFieldIsHidden('background_style')
+        ->fillForm(['layout_style' => 'framed'])
+        ->assertFormFieldIsVisible('background_style')
+        ->assertFormFieldIsVisible('border_style')
+        ->fillForm(['title' => 'Download', 'slug' => 'download', 'layout_style' => 'framed'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(CmsPage::where('slug', 'download')->firstOrFail()->layout_style)->toBe('framed');
 });

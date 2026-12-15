@@ -278,6 +278,8 @@ return [
         'background_help' => 'White replaces the usual tinted background. None lets the colour of the site page show through.',
         'border' => 'Border',
         'border_help' => 'None removes the line around the content area and its shadow.',
+        'layout' => 'Page layout',
+        'layout_help' => 'Some addresses, such as the home, about and download pages, draw their own layout. Choose Framed to give this page the standard framed layout instead. Leave it on Automatic to keep the layout its address gives it.',
     ],
 
     'page_appearance' => [
@@ -285,6 +287,8 @@ return [
         'background_white' => 'Plain white',
         'background_none' => 'None',
         'border_none' => 'None',
+        'layout_framed' => 'Framed',
+        'layout_automatic' => 'Automatic',
     ],
 
     'cms_pages_table' => [

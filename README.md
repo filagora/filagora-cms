@@ -163,6 +163,11 @@ These services do not check who may call them; the Filament screens do.
   - *Page label and heading*: the `title` column is the page's label for editors (the form calls
     it "Page label"); `page_heading` is the main heading a site draws as the page's `<h1>`, blank
     for none. `CmsPage::displayTitle()` gives the heading, else the label, for tab titles and search.
+  - *Page layout*: a page can carry a layout choice, `framed`, in `layout_style` (staged,
+    published and versioned like the other fields), for a site whose templates give some addresses
+    a layout of their own. Empty keeps the layout the address gives. The form shows the choice
+    only when the host's `PageLayoutSupport` binding says it has one (the default says no), and a
+    page set to Framed also gets the appearance choices below. The site draws the layout.
   - *Appearance*: a page can carry a background (plain white, or none) and a border (none),
     stored in `background_style` and `border_style` and staged, published, versioned and
     previewed with the page's other fields. Empty means the site's normal look. The package only
@@ -199,7 +204,7 @@ php artisan filagora:entitlements:sync   # only with entitlements installed
 ```
 
 Schedule `filagora:cms:publish-due` every minute to publish scheduled pages, menus and blocks.
-Implement `PageUrlResolver` if your pages are not served at `/pages/{slug}`. Bind `PageAppearanceSupport` to offer the page appearance choices for the pages your templates draw them for. Publish the config
+Implement `PageUrlResolver` if your pages are not served at `/pages/{slug}`. Bind `PageAppearanceSupport` to offer the page appearance choices for the pages your templates draw them for, and `PageLayoutSupport` to offer the page layout choice. Publish the config
 with `--tag=filagora-cms-config` and the editor text with `--tag=filagora-cms-lang`.
 
 ## Configuration

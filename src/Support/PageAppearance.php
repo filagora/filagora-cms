@@ -16,8 +16,11 @@ final class PageAppearance
 
     public const BORDER_NONE = 'none';
 
+    /** The standard framed page, whatever layout the page's address would otherwise give it. */
+    public const LAYOUT_FRAMED = 'framed';
+
     /** The page fields that hold these choices. */
-    public const FIELDS = ['background_style', 'border_style'];
+    public const FIELDS = ['background_style', 'border_style', 'layout_style'];
 
     /**
      * @return array<string, string> value => label
@@ -41,6 +44,16 @@ final class PageAppearance
     }
 
     /**
+     * @return array<string, string> value => label
+     */
+    public static function layouts(): array
+    {
+        return [
+            self::LAYOUT_FRAMED => __('filagora-cms::ui.page_appearance.layout_framed'),
+        ];
+    }
+
+    /**
      * What an editor reads for a stored value: the choice's label, "Default" when empty, and the
      * value itself when it is one this package does not know.
      */
@@ -52,7 +65,11 @@ final class PageAppearance
             return __('filagora-cms::ui.page_appearance.default');
         }
 
-        $options = $field === 'border_style' ? self::borders() : self::backgrounds();
+        $options = match ($field) {
+            'border_style' => self::borders(),
+            'layout_style' => self::layouts(),
+            default => self::backgrounds(),
+        };
 
         return $options[$value] ?? $value;
     }
