@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A page has a **Page layout** choice (Automatic or Framed), kept in a new nullable `layout_style` column of the CMS pages table, for a site whose templates give some addresses a layout of their own: a page set to Framed gets the standard framed layout at any address. It is staged in the draft and published, versioned, restored and previewed with the page, and the publish summary names it. The form shows it only when the host binds `PageLayoutSupport` to say it has the choice (the default says no), and a Framed page also shows the Background and Border choices. The migration adds the column only if it is missing.
+
 ## [0.4.17] - 2026-12-12
 
 ### Added

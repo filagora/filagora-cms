@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $background_style
  * @property string|null $border_style
  * @property string|null $page_heading
+ * @property string|null $layout_style
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -47,6 +48,7 @@ class CmsPage extends Model
         'background_style',
         'border_style',
         'page_heading',
+        'layout_style',
     ];
 
     /**

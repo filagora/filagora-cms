@@ -6,6 +6,7 @@ namespace Filagora\Cms\Filament\Resources\CmsPages\Schemas;
 
 use Closure;
 use Filagora\Cms\Contracts\PageAppearanceSupport;
+use Filagora\Cms\Contracts\PageLayoutSupport;
 use Filagora\Cms\Filament\Resources\CmsPages\Pages\EditCmsPage;
 use Filagora\Cms\Models\CmsPage;
 use Filagora\Cms\Support\Models;
@@ -158,23 +159,43 @@ class CmsPageForm
         return Section::make(__('filagora-cms::ui.cms_page_form.appearance'))
             ->description(__('filagora-cms::ui.cms_page_form.how_the_content_area_is_drawn'))
             ->columnSpan(1)
-            ->visible(fn (Get $get): bool => app(PageAppearanceSupport::class)->supportsAppearance(
-                filled($get('slug')) ? trim((string) $get('slug')) : null,
-                CmsPage::normalizeRoute($get('custom_route')),
-            ))
+            ->visible(fn (Get $get): bool => self::drawsAppearance($get) || app(PageLayoutSupport::class)->offersLayoutChoice())
             ->schema([
+                Select::make('layout_style')
+                    ->label(__('filagora-cms::ui.cms_page_form.layout'))
+                    ->options(PageAppearance::layouts())
+                    ->placeholder(__('filagora-cms::ui.page_appearance.layout_automatic'))
+                    ->helperText(__('filagora-cms::ui.cms_page_form.layout_help'))
+                    ->live()
+                    ->visible(fn (): bool => app(PageLayoutSupport::class)->offersLayoutChoice())
+                    ->columnSpanFull(),
                 Select::make('background_style')
                     ->label(__('filagora-cms::ui.cms_page_form.background'))
                     ->options(PageAppearance::backgrounds())
                     ->placeholder(__('filagora-cms::ui.page_appearance.default'))
-                    ->helperText(__('filagora-cms::ui.cms_page_form.background_help')),
+                    ->helperText(__('filagora-cms::ui.cms_page_form.background_help'))
+                    ->visible(fn (Get $get): bool => self::drawsAppearance($get)),
                 Select::make('border_style')
                     ->label(__('filagora-cms::ui.cms_page_form.border'))
                     ->options(PageAppearance::borders())
                     ->placeholder(__('filagora-cms::ui.page_appearance.default'))
-                    ->helperText(__('filagora-cms::ui.cms_page_form.border_help')),
+                    ->helperText(__('filagora-cms::ui.cms_page_form.border_help'))
+                    ->visible(fn (Get $get): bool => self::drawsAppearance($get)),
             ])
             ->columns(2);
+    }
+
+    /**
+     * Whether the page is drawn with the background and border choices: its template draws them, or
+     * the editor chose the framed layout, which does.
+     */
+    private static function drawsAppearance(Get $get): bool
+    {
+        return $get('layout_style') === PageAppearance::LAYOUT_FRAMED
+            || app(PageAppearanceSupport::class)->supportsAppearance(
+                filled($get('slug')) ? trim((string) $get('slug')) : null,
+                CmsPage::normalizeRoute($get('custom_route')),
+            );
     }
 
     public static function seoSection(): Section

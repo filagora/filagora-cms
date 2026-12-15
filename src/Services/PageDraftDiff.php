@@ -25,6 +25,7 @@ class PageDraftDiff
         'seo_description' => 'SEO description',
         'background_style' => 'Background',
         'border_style' => 'Border',
+        'layout_style' => 'Page layout',
     ];
 
     /**

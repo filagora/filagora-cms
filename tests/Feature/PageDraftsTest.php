@@ -54,7 +54,7 @@ it('seeds the working draft from live content: fields, tags, and a staged copy o
         ->and($draft->is_dirty)->toBeFalse()
         ->and($draft->updated_by_id)->toBe($actor->id)
         ->and($draft->base_version_id)->toBeNull()
-        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'page_heading' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null, 'background_style' => null, 'border_style' => null])
+        ->and($draft->payload['page'])->toBe(['slug' => 'about', 'custom_route' => null, 'title' => 'About', 'page_heading' => 'About', 'excerpt' => 'Live excerpt', 'seo_title' => null, 'seo_description' => null, 'background_style' => null, 'border_style' => null, 'layout_style' => null])
         ->and($draft->payload['tag_ids'])->toHaveCount(1);
 
     $staged = $page->draftBlocks()->get();
@@ -330,7 +330,7 @@ it('records a snapshot of the page, its tags by name and its blocks in order', f
     $snapshot = drafts()->publish($page)->snapshot;
 
     expect(array_keys($snapshot))->toBe(['page', 'tags', 'blocks'])
-        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'page_heading', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description', 'background_style', 'border_style'])
+        ->and(array_keys($snapshot['page']))->toBe(['id', 'slug', 'title', 'page_heading', 'excerpt', 'status', 'published_at', 'seo_title', 'seo_description', 'background_style', 'border_style', 'layout_style'])
         ->and($snapshot['page']['title'])->toBe('Snap')
         ->and($snapshot['page']['status'])->toBe('published')
         ->and($snapshot['tags'][0]['slug'])->toBe('news')
@@ -674,4 +674,22 @@ it('uses the heading for a page and falls back to its title, and a page created 
         ->and($blank->page_heading)->toBeNull()
         ->and($blank->displayTitle())->toBe('Blank')
         ->and($own->displayTitle())->toBe('Heading');
+});
+
+it('stages the layout choice in the draft and publishes it with the page', function () {
+    $page = CmsPage::create(['slug' => 'download', 'title' => 'Download', 'status' => 'published']);
+
+    drafts()->saveDraftFields($page, ['layout_style' => 'framed']);
+
+    expect($page->refresh()->layout_style)->toBeNull();
+
+    $version = drafts()->publish($page);
+
+    expect($page->refresh()->layout_style)->toBe('framed')
+        ->and($version->snapshot['page']['layout_style'])->toBe('framed');
+
+    drafts()->saveDraftFields($page, ['layout_style' => '']);
+    drafts()->publish($page);
+
+    expect($page->refresh()->layout_style)->toBeNull();
 });
