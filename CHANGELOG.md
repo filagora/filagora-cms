@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.21] - 2026-12-17
+
 ### Added
 
 - The Comparison panel has an **Eyebrow alignment** choice (`eyebrow_align`) and a side line under its card or image: **Side icon class** and **Side text** (`aside_icon_class`, `aside_text`).
