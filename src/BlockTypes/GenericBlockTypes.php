@@ -206,6 +206,7 @@ final class GenericBlockTypes
 
             new BlockType('comparison_panel', 'Comparison panel', fields: [
                 Field::text('eyebrow', 'Eyebrow'),
+                Field::select('eyebrow_align', 'Eyebrow alignment', ['left' => 'Left', 'center' => 'Centre', 'right' => 'Right'], 'left'),
                 Field::text('title', 'Title'),
                 Field::strings('paragraphs', 'Paragraphs', markdown: true, itemLabel: 'Paragraph'),
                 Field::strings('checklist_items', 'Checklist', itemLabel: 'Checklist item'),
@@ -220,6 +221,8 @@ final class GenericBlockTypes
                     Field::text('value', 'Value'),
                 ], titleKey: 'label')->showWhen(['aside_type' => 'card']),
                 Field::media('Image', 'image_asset_id', 'image_url', 'image_alt')->showWhen(['aside_type' => 'image']),
+                Field::text('aside_icon_class', 'Side icon class', 'A CSS class for the icon beside the side text, for example an icon font class. Leave blank to show no icon.'),
+                Field::text('aside_text', 'Side text', 'A short line under the card or image. Leave blank to show none.'),
             ]),
         ];
     }
