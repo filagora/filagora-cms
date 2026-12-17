@@ -200,7 +200,7 @@ final class GenericBlockTypes
                 Field::items('rows', 'Rows', [
                     Field::text('feature', 'Feature label'),
                     Field::strings('values', 'Values', itemLabel: 'Value'),
-                    Field::number('highlight_column', 'Highlight column', 'Column number to highlight in this row (1 is the first). Leave blank for none.'),
+                    Field::number('highlight_column', 'Highlight column', 'Column number to highlight in this row (1 is the first). Leave blank to follow the highlighted column headers.'),
                 ], titleKey: 'feature'),
             ]),
 
