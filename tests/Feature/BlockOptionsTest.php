@@ -65,6 +65,20 @@ it('lets a testimonial carry a library photo and a star rating, five by default'
         ->and(optionsType('testimonial_slider')->allMediaPaths())->toContain('items.*.image_asset_id');
 });
 
+it('takes Markdown in a testimonial quote and offers each card a background, as is by default', function () {
+    $items = optionsField(optionsType('testimonial_slider')->fields, 'items');
+    assert($items instanceof Items);
+
+    $saved = optionsType('testimonial_slider')->normalize(['items' => [
+        ['name' => 'Ada', 'quote' => '**Great.**'],
+        ['name' => 'Grace', 'quote' => '<em>Fine.</em>', 'card_background' => 'white'],
+    ]]);
+
+    expect(optionsField($items->fields, 'card_background')->options)->toHaveKeys(['as_is', 'white', 'none'])
+        ->and(array_column($saved['items'], 'card_background'))->toBe(['as_is', 'white'])
+        ->and(array_column($saved['items'], 'quote'))->toBe(['**Great.**', '<em>Fine.</em>']);
+});
+
 it('lets an icon callout show a library image', function () {
     expect(optionsField(optionsType('icon_callout')->fields, 'image_asset_id'))->toBeInstanceOf(Media::class)
         ->and(optionsType('icon_callout')->allMediaPaths())->toContain('image_asset_id');

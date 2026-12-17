@@ -128,7 +128,8 @@ final class GenericBlockTypes
                     Field::text('role', 'Role', 'For example "Store owner" or "Developer".'),
                     Field::media('Photo', 'image_asset_id', 'image_url', help: 'Without a photo the card shows the name\'s initials.'),
                     Field::select('stars', 'Stars', ['5' => '5 stars', '4' => '4 stars', '3' => '3 stars', '2' => '2 stars', '1' => '1 star', '0' => 'No stars'], '5')->asInteger(), // @phpstan-ignore argument.type (PHP turns the numeric keys into integers)
-                    Field::textarea('quote', 'Quote', rows: 4),
+                    Field::markdown('quote', 'Quote', rows: 4),
+                    Field::select('card_background', 'Card background', ['as_is' => 'As is', 'white' => 'White', 'none' => 'None'], 'as_is'),
                 ], titleKey: 'name'),
             ]),
 
