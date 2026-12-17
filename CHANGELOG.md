@@ -5,6 +5,8 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.20] - 2026-12-17
+
 ### Changed
 
 - The Comparison matrix's row **Highlight column** hint says a blank follows the highlighted column headers.
