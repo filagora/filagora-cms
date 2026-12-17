@@ -79,6 +79,14 @@ it('takes Markdown in a testimonial quote and offers each card a background, as 
         ->and(array_column($saved['items'], 'quote'))->toBe(['**Great.**', '<em>Fine.</em>']);
 });
 
+it('offers a comparison panel an eyebrow alignment of its own and a side line under the aside', function () {
+    $fields = optionsType('comparison_panel')->fields;
+    $saved = optionsType('comparison_panel')->normalize([]);
+
+    expect(optionsField($fields, 'eyebrow_align')->options)->toHaveKeys(['left', 'center', 'right'])
+        ->and($saved)->toMatchArray(['eyebrow_align' => 'left', 'aside_icon_class' => '', 'aside_text' => '']);
+});
+
 it('lets an icon callout show a library image', function () {
     expect(optionsField(optionsType('icon_callout')->fields, 'image_asset_id'))->toBeInstanceOf(Media::class)
         ->and(optionsType('icon_callout')->allMediaPaths())->toContain('image_asset_id');

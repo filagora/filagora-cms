@@ -164,7 +164,7 @@ it('round-trips every generic type without changing a saved block', function (st
     'logo_grid' => ['logo_grid', ['title' => 'T', 'body' => 'B', 'items' => [['name' => 'N', 'url' => '/u', 'image_url' => 'https://e.test/l.png', 'image_asset_id' => null]]]],
     'testimonial_slider' => ['testimonial_slider', ['title' => 'T', 'body' => 'B', 'items' => [['name' => 'N', 'role' => 'R', 'image_asset_id' => null, 'image_url' => '', 'stars' => 4, 'quote' => 'Q', 'card_background' => 'white']]]],
     'stat_strip' => ['stat_strip', ['title' => 'T', 'items' => [['headline' => 'H', 'icon_class' => 'i', 'url' => '/u', 'emphasize' => true]]]],
-    'panel_card' => ['comparison_panel', ['eyebrow' => 'E', 'title' => 'T', 'paragraphs' => ['p'], 'checklist_items' => ['c'], 'section_tone' => 'gray', 'image_position' => 'start', 'aside_type' => 'card', 'aside_title' => 'AT', 'aside_theme' => 'light', 'aside_rows' => [['icon_class' => 'i', 'label' => 'L', 'value' => 'V']], 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '']],
+    'panel_card' => ['comparison_panel', ['eyebrow' => 'E', 'eyebrow_align' => 'center', 'title' => 'T', 'paragraphs' => ['p'], 'checklist_items' => ['c'], 'section_tone' => 'gray', 'image_position' => 'start', 'aside_type' => 'card', 'aside_title' => 'AT', 'aside_theme' => 'light', 'aside_rows' => [['icon_class' => 'i', 'label' => 'L', 'value' => 'V']], 'image_asset_id' => null, 'image_url' => '', 'image_alt' => '', 'aside_icon_class' => 'fa-heart', 'aside_text' => 'S']],
     'embed' => ['embed', ['url' => 'https://e.test/v', 'html' => '<iframe></iframe>']],
     'raw' => ['raw_html', ['html' => '<p>x</p>']],
 ]);
