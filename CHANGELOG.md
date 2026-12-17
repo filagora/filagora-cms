@@ -5,6 +5,10 @@ All notable changes to this package are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A Testimonial slider quote is a Markdown field, and each testimonial has a **Card background** choice (As is, White, None), stored as `card_background`.
+
 ## [0.4.18] - 2026-12-15
 
 ### Added
